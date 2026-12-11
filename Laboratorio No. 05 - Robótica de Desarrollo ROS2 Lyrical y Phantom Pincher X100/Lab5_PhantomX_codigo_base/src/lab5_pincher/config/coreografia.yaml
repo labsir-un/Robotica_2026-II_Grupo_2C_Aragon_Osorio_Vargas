@@ -1,0 +1,43 @@
+# Coreografía de la Actividad 15. Grados: [base, hombro, codo, muñeca, pinza].
+#
+# Cada keyframe dice DÓNDE debe estar el robot y EN QUÉ SEGUNDO de la canción.
+# Los tiempos de este ejemplo NO están sincronizados con ninguna canción:
+# abre el audio en Audacity (o similar), marca los momentos identificables
+# (entrada, coro, golpes) y reemplaza cada "t" por el segundo real.
+#
+# Reglas que revisa el programa: empieza y termina en la pose segura, dura al
+# menos 45 s, usa las cinco articulaciones y respeta los límites seguros.
+cancion: "Opción 1 u Opción 2 de la guía"
+audio: ""                 # ruta al archivo de audio (opcional), o usa --audio
+retraso_audio_s: 0.0      # ajusta si el audio arranca antes/después del robot
+keyframes:
+  - {t: 0.0,  q: [0, 0, 0, 0, 0],        nota: "pose segura"}
+  - {t: 2.0,  q: [0, -20, 30, 20, 0],    nota: "se prepara"}
+  - {t: 4.0,  q: [30, -20, 30, 20, 30],  nota: "primer golpe: gira y abre"}
+  - {t: 5.0,  q: [-30, -20, 30, 20, 0],  nota: ""}
+  - {t: 6.0,  q: [30, -20, 30, 20, 30],  nota: ""}
+  - {t: 7.0,  q: [-30, -20, 30, 20, 0],  nota: ""}
+  - {t: 9.0,  q: [0, 20, 20, 40, 0],     nota: "reverencia"}
+  - {t: 11.0, q: [0, -10, 10, -30, 20],  nota: "se levanta"}
+  - {t: 12.5, q: [45, -10, 10, -30, 0],  nota: ""}
+  - {t: 14.0, q: [-45, -10, 10, -30, 20], nota: ""}
+  - {t: 16.0, q: [0, 10, 40, 0, 0],      nota: "coro"}
+  - {t: 17.0, q: [0, 10, 40, 30, 30],    nota: "cabeceo"}
+  - {t: 18.0, q: [0, 10, 40, -30, 0],    nota: ""}
+  - {t: 19.0, q: [0, 10, 40, 30, 30],    nota: ""}
+  - {t: 20.0, q: [0, 10, 40, -30, 0],    nota: ""}
+  - {t: 22.0, q: [60, 0, 0, 0, 0],       nota: "barrido"}
+  - {t: 25.0, q: [-60, 0, 0, 0, 0],      nota: ""}
+  - {t: 28.0, q: [0, -30, 50, 30, 20],   nota: "estrofa 2"}
+  - {t: 29.5, q: [20, -30, 50, 30, 0],   nota: ""}
+  - {t: 31.0, q: [-20, -30, 50, 30, 20], nota: ""}
+  - {t: 32.5, q: [20, -30, 50, 30, 0],   nota: ""}
+  - {t: 34.0, q: [0, 30, -20, 50, 0],    nota: "se agacha"}
+  - {t: 36.0, q: [0, -20, 40, -40, 30],  nota: "se estira"}
+  - {t: 38.0, q: [40, 15, 30, 10, 0],    nota: "coro final"}
+  - {t: 39.0, q: [40, 15, 30, 10, 30],   nota: ""}
+  - {t: 40.0, q: [-40, 15, 30, 10, 0],   nota: ""}
+  - {t: 41.0, q: [-40, 15, 30, 10, 30],  nota: ""}
+  - {t: 43.0, q: [0, -10, 20, -10, 0],   nota: "cierre"}
+  - {t: 45.0, q: [0, 20, 20, 40, 0],     nota: "reverencia final"}
+  - {t: 48.0, q: [0, 0, 0, 0, 0],        nota: "pose segura"}

@@ -1,0 +1,19 @@
+# Límites articulares en GRADOS, mismo signo que RViz y /pincher/command.
+# VALORES PROVISIONALES: reemplázalos con los de la Actividad 6
+# (ros2 run lab5_pincher act06_limites los escribe aquí).
+articulaciones: [waist, shoulder, elbow, wrist, gripper]
+limite_inferior_deg: [-120.0, -90.0, -100.0, -100.0, -40.0]
+limite_superior_deg: [120.0, 90.0, 100.0, 100.0, 40.0]
+margen_deg: [5.0, 5.0, 5.0, 5.0, 3.0]
+
+# Pose de inicio y fin de cada prueba. La de referencia es el "cero" de la tabla
+# de la Actividad 2.
+pose_segura_deg: [0.0, 0.0, 0.0, 0.0, 0.0]
+pose_referencia_deg: [0.0, 0.0, 0.0, 0.0, 0.0]
+
+# Mayor salto permitido entre dos comandos seguidos sin interpolar.
+salto_maximo_deg: 8.0
+# Velocidad usada para calcular la duración de un movimiento si no se indica.
+velocidad_deg_s: 45.0
+# Frecuencia a la que se envían los puntos de una trayectoria.
+frecuencia_hz: 50.0
