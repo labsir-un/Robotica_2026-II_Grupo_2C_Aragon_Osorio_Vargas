@@ -199,9 +199,9 @@ ESPACIO	70	Altura libre desde Z = 0 hasta los huevos (mm)
 
 ## 10. Video
 
-Título y descripción en video/descripcion_video.txt.
+Se realizo un vídeo en el que se aprecia tanto la simulación en el programa Epson RC+ como la simulación con el robot físico, este puede ser visto en el canal del LabSIR con el siguiente link:
 
-TODO: agregar el enlace del video en el canal del LabSIR.
+https://youtu.be/RYvtFTtp3i0
 
 ## 11. Fuentes
 
