@@ -7,7 +7,7 @@ Por: Jesus Aragon · Felipe Osorio · Jhon Vargas
 
 ## Resumen
 
-Un robot SCARA Epson T3-401S mueve dos huevos sobre una cubeta con un movimiento en L. La gracia es que los dos huevos inicien en esquinas distintas, se muevan por turnos por las 30 casillas sin repetir ninguna y nunca ocupan el mismo hueco. La rutina se validó en el simulador de Epson RC+ y luego se ejecutó en el robot real con un gripper neumático por vacío.
+Un robot SCARA Epson T3-401S mueve dos huevos sobre una cubeta con un movimiento en L. La gracia es que los dos huevos inicien en esquinas distintas, se muevan por turnos por las 30 casillas sin repetir ninguna y nunca ocupan el mismo hueco. La rutina se validó en el simulador de Epson RC+ y luego se ejecutó en el robot real con un gripper neumático por vacío. En este repositorio se puede ver el codigo Main en el cual se corre la rutina y una carptea zip con todo el proyecto del Epson RC+.
 
 ## Índice
 
