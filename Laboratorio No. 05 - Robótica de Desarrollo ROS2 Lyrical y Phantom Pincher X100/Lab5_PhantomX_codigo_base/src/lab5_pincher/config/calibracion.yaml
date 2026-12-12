@@ -1,0 +1,4 @@
+# Corrección de cero por articulación, en grados (Actividad 5).
+# Se envía q_comando = q_deseado + offset. La Actividad 5 los calcula y escribe.
+articulaciones: [waist, shoulder, elbow, wrist, gripper]
+offset_deg: [0.0, 0.0, 0.0, 0.0, 0.0]
