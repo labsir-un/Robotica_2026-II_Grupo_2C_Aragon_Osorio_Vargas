@@ -1,0 +1,60 @@
+=== ros2 node list ===
+/follow_turtle
+/move_turtle
+/turtlesim
+
+=== ros2 topic list ===
+/parameter_events
+/rosout
+/turtle1/cmd_vel
+/turtle1/color_sensor
+/turtle1/pose
+/turtle2/cmd_vel
+/turtle2/color_sensor
+/turtle2/pose
+
+=== ros2 topic echo /turtle1/pose --once ===
+x: 7.596412658691406
+y: 9.89030933380127
+theta: -0.15128734707832336
+linear_velocity: 0.0
+angular_velocity: -3.0
+---
+
+=== ros2 topic info /turtle1/cmd_vel ===
+Type: geometry_msgs/msg/Twist
+Publisher count: 1
+Subscription count: 2
+
+=== ros2 service list ===
+/clear
+/follow_turtle/describe_parameters
+/follow_turtle/get_parameter_types
+/follow_turtle/get_parameters
+/follow_turtle/get_type_description
+/follow_turtle/list_parameters
+/follow_turtle/set_parameters
+/follow_turtle/set_parameters_atomically
+/kill
+/move_turtle/describe_parameters
+/move_turtle/get_parameter_types
+/move_turtle/get_parameters
+/move_turtle/get_type_description
+/move_turtle/list_parameters
+/move_turtle/set_parameters
+/move_turtle/set_parameters_atomically
+/reset
+/spawn
+/turtle1/set_pen
+/turtle1/teleport_absolute
+/turtle1/teleport_relative
+/turtle2/set_pen
+/turtle2/teleport_absolute
+/turtle2/teleport_relative
+/turtlesim/describe_parameters
+/turtlesim/get_parameter_types
+/turtlesim/get_parameters
+/turtlesim/get_type_description
+/turtlesim/list_parameters
+/turtlesim/set_parameters
+/turtlesim/set_parameters_atomically
