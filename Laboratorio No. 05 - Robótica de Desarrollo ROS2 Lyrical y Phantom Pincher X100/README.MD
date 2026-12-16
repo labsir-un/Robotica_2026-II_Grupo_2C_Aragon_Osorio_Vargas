@@ -49,8 +49,7 @@ Este repositorio contiene la solución del Laboratorio 5: control articular, cal
 10. [Instalación, compilación y ejecución](#10-instalación-compilación-y-ejecución)
 11. [Datos, resultados y gráficas](#11-datos-resultados-y-gráficas)
 12. [Plano de planta](#12-plano-de-planta)
-13. [Video](#13-video)
-14. [Conclusiones](#14-conclusiones)
+13. [Conclusiones](#13-conclusiones)
 
 ---
 
@@ -227,7 +226,7 @@ El diagrama se hizo en Blender con el modelo del KIT en $q = 0$, con los marcos 
 
 ### Actividad 4. Movimiento individual — `act04_individual`
 
-Con `--auto`, cada articulación va al 50 % del rango negativo, al 50 % y al 80 % del positivo, y vuelve a la referencia. Con el modo interactivo se escribe, por ejemplo, `codo -20`. Video en la sección 13.
+Con `--auto`, cada articulación va al 50 % del rango negativo, al 50 % y al 80 % del positivo, y vuelve a la referencia. Con el modo interactivo se escribe, por ejemplo, `codo -20`.
 
 ### Actividad 5. Calibración — `act05_calibracion`
 
@@ -535,18 +534,7 @@ Las gráficas y los datos de las corridas en el robot real que se usaron en este
 
 Vista superior en el frame de la base ($x_0$ hacia adelante, $y_0$ a la izquierda; origen en el eje de la base). Las huellas de la placa del KIT, las cuatro canecas, la zona de recolección, la bomba y las manijas salen del URDF `phantomx_pincher.urdf`. El círculo azul es el alcance máximo con el brazo horizontal ($L_2+L_3+L_4 = 324$ mm, medidas reales). La zona roja es la que la base no alcanza por su límite seguro de ±145° (Actividad 6). El cuadrado verde es la zona de trazado de la Actividad 14 (60 × 60 mm centrado en $x = 180$ mm, a 150 mm sobre la mesa). Se regenera con `python3 evidencias/plano/plano_planta.py`.
 
-## 13. Video
-
-Un solo video, que empieza con la introducción oficial del laboratorio LabSIR y muestra, en orden:
-
-1. Movimiento individual de cada articulación (Actividad 4).
-2. Movimiento simultáneo (Actividad 7).
-3. Movimiento secuencial (Actividad 8).
-4. Enseñanza y repetición de poses (Actividad 13).
-5. Trazado del cuadrado en RViz (Actividad 14).
-6. Coreografía completa con "Pedro" (Actividad 15).
-
-## 14. Conclusiones
+## 13. Conclusiones
 
 - Se identificaron los cinco motores (IDs 1 a 5) y su articulación, y se comprobó que cada uno se mueve en ambos sentidos desde la referencia.
 - Se determinaron experimentalmente los límites físicos de cada articulación, y desde entonces todos los programas rechazan comandos fuera de ellos.
