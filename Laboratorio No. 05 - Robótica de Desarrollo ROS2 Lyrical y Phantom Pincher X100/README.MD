@@ -173,89 +173,66 @@ Cada actividad se ejecuta con `ros2 run lab5_pincher <programa>`. Los resultados
 
 ### Actividad 1. Preparación del robot
 
-Es un procedimiento físico y no necesita código propio. El robot se ubica en posición segura, se revisan las conexiones y se lanza el sistema del curso. Antes de energizar se comprueba que el modelo de RViz coincide con la posición física:
+Se puso el robot en posición segura, se revisaron las conexiones y se lanzó el sistema del curso para comparar RViz con el robot:
 
 ```bash
 ros2 launch pincher_control pincher_system.launch.py motor_model:=ax12a use_hardware:=true start_gui:=false
 ```
 
-**Resultado: la posición inicial del robot no coincide con la visualización.**
+Con el robot vertical, `/joint_states` daba 0 en todas las articulaciones, pero RViz dibujaba el brazo en L. El modelo del curso usa las mallas `px100_*.stl` del Interbotix PX100, que no es nuestro robot.
 
-Con el robot físico completamente vertical, `/joint_states` reporta 0 rad en las cinco articulaciones, pero RViz dibuja el antebrazo horizontal, en forma de L. Al girar el hombro (motor 2) 71°, el modelo tampoco coincide con el robot.
-
-| Robot físico | RViz |
+| Robot físico | RViz, modelo del curso |
 |---|---|
 | ![Robot vertical](evidencias/act01/real_vertical.png) | ![RViz con el robot vertical](evidencias/act01/rviz_vertical.png) |
-| ![Hombro girado 71°](evidencias/act01/real_hombro_71.png) | ![RViz con el hombro girado 71°](evidencias/act01/rviz_hombro_71.png) |
 
-La diferencia viene del modelo del curso: en `robot.xacro`, la junta `elbow` tiene un giro fijo de `-atan2(L2, Lm)` en su origen, así que el cero del modelo es el brazo en L. En el robot asignado, en cambio, la posición `raw = 512` de los servos deja el brazo recto.
-
-**Corrección.** Las mallas `px100_*.stl` del repositorio del curso corresponden al Interbotix PX100, cuyo brazo superior es en L, y no al PhantomX Pincher del laboratorio. Se reemplazó la visualización por el modelo `phantomx_pincher_description` del repositorio [KIT_Phantom_X_Pincher_ROS2](https://github.com/labsir-un/KIT_Phantom_X_Pincher_ROS2), que tiene los servos AX-12 y los soportes del robot real. El controlador del curso se conserva; el nodo `kit_joint_states` (paquete `lab5_pincher`) traduce sus `/joint_states` a los nombres de ese modelo. Con el robot vertical, RViz ahora coincide con la posición física:
+Se cambió la visualización por el modelo `phantomx_pincher_description` del repositorio [KIT_Phantom_X_Pincher_ROS2](https://github.com/labsir-un/KIT_Phantom_X_Pincher_ROS2). El nodo `kit_joint_states` traduce los `/joint_states` del controlador a los nombres de ese modelo. Con eso RViz coincide con el robot:
 
 ```bash
 ros2 launch lab5_pincher sistema_kit.launch.py
 ```
 
-![RViz con el modelo del KIT y el robot vertical](evidencias/act01/rviz_kit_vertical.png)
+| Robot físico | RViz, modelo del KIT |
+|---|---|
+| ![Robot vertical](evidencias/act01/real_vertical.png) | ![RViz con el modelo del KIT y el robot vertical](evidencias/act01/rviz_kit_vertical.png) |
 
-### Actividad 2. Identificación de motores y articulaciones — `act02_identificar`
+### Actividad 2. Identificación de motores — `act02_identificar`
 
-El programa mueve cada articulación +15° desde la referencia y la regresa. En cada paso pregunta hacia dónde giró y al final imprime la tabla de la guía en Markdown. Los IDs DYNAMIXEL se leen del controlador con `ros2 param get /pincher_controller dxl_ids`.
+El programa mueve cada articulación +15° y la regresa; en cada paso se anotó hacia dónde giró. Los IDs se leyeron con `ros2 param get /pincher_controller dxl_ids`.
 
 | Articulación | ID | Referencia | Sentido positivo | Función |
 |---|---|---|---|---|
-| Base | 1 | 0° | Antihorario visto desde la punta de $z_0$ (desde arriba) | Gira todo el brazo alrededor del eje vertical |
-| Hombro | 2 | 0° | Antihorario visto desde la punta de $z_1$ | Inclina el brazo superior |
-| Codo | 3 | 0° | Antihorario visto desde la punta de $z_2$ | Inclina el antebrazo |
-| Muñeca | 4 | 0° | Antihorario visto desde la punta de $z_3$ | Orienta la pinza |
+| Base | 1 | 0° | Antihorario visto desde arriba ($z_0$) | Gira todo el brazo |
+| Hombro | 2 | 0° | Antihorario visto desde $z_1$ | Inclina el brazo superior |
+| Codo | 3 | 0° | Antihorario visto desde $z_2$ | Inclina el antebrazo |
+| Muñeca | 4 | 0° | Antihorario visto desde $z_3$ | Orienta la pinza |
 | Pinza | 5 | 0° | Antihorario | Abre y cierra los dedos |
-
-El sentido positivo sigue la regla de la mano derecha sobre los ejes $z_i$ del diagrama de la Actividad 3: visto desde la punta de $z_i$, un ángulo creciente gira en sentido antihorario.
 
 ### Actividad 3. Medición del robot
 
-Medidas tomadas sobre el robot real, de eje a eje (centro del horn de un servo al centro del horn del siguiente), con el brazo recto vertical:
+Se midió con el brazo recto vertical, de eje a eje de los servos:
 
 | Dimensión | Símbolo | Valor medido [mm] |
 |---|---|---:|
 | Mesa → eje de la base | $d_1$ | 80 |
-| Plato giratorio de la base (M1) → eje del hombro (M2) | $l_2$ | 47 |
+| Base (M1) → hombro (M2) | $l_2$ | 47 |
 | Hombro → codo | $l_3$ | 105 |
 | Codo → muñeca | $l_4$ | 104 |
 | Muñeca → TCP | $l_5$ | 115 |
 | Apertura máxima de la pinza | — | 45 |
 
-Dimensiones del modelo `robot.xacro` del curso, construido con los STL `px100_*.stl` de `pincher_description`. Son las que usa `kinematics.py`:
-
-| Dimensión | Símbolo | Valor modelo [mm] |
-|---|---|---:|
-| Altura del eje del hombro sobre la base | $d_1$ | 89.45 |
-| Brazo superior, tramo vertical | $L_2$ | 101.0 |
-| Brazo superior, desfase horizontal | $L_m$ | 31.5 |
-| Hombro → codo (efectiva) | $\ell_2=\sqrt{L_2^2+L_m^2}$ | 105.8 |
-| Codo → muñeca | $L_3$ | 101.0 |
-| Muñeca → TCP (`gripper_bar`) | $L_4$ | 119.0 |
-
-El brazo superior tiene forma de L. Por eso en $q_2=0$ no queda vertical, sino inclinado $\beta=\operatorname{atan2}(L_2,L_m)=72.68°$ sobre la horizontal.
+`kinematics.py` usa estas medidas ($d_1 = 80 + 47 = 127$ mm).
 
 ![Diagrama con dimensiones, ejes de movimiento y sistemas coordenados](evidencias/act03/diagrama.png)
 
-El diagrama se generó en Blender con el modelo del robot real, `phantomx_pincher_description` del repositorio [KIT_Phantom_X_Pincher_ROS2](https://github.com/labsir-un/KIT_Phantom_X_Pincher_ROS2) (servos AX-12 y soportes F2, F3, F4 y F10), en $q=0$ con el brazo recto vertical. Los marcos siguen la convención Denavit–Hartenberg: $z_i$ es el eje de la articulación $i+1$ y $x_i$ está sobre la normal común entre $z_{i-1}$ y $z_i$. Las cotas muestran las medidas del robot real. Se regenera con [`evidencias/act03/render.sh`](evidencias/act03/render.sh).
+El diagrama se hizo en Blender con el modelo del KIT en $q = 0$, con los marcos en convención DH ([`render.sh`](evidencias/act03/render.sh)).
 
 ### Actividad 4. Movimiento individual — `act04_individual`
 
-- **Modo interactivo:** se escribe `<articulación> <ángulo>` (por ejemplo `codo -20`), el programa mueve solo esa articulación con trayectoria quíntica e imprime la posición medida.
-- **Modo `--auto`:** cada articulación visita tres posiciones dentro de sus límites (50 % del rango negativo, 50 % y 80 % del rango positivo) y vuelve a la referencia, como pide la guía. Guarda CSV y gráfica.
+Con `--auto`, cada articulación va al 50 % del rango negativo, al 50 % y al 80 % del positivo, y vuelve a la referencia. Con el modo interactivo se escribe, por ejemplo, `codo -20`. Video en la sección 13.
 
-### Actividad 5. Calibración de cero y error articular — `act05_calibracion`
+### Actividad 5. Calibración — `act05_calibracion`
 
-Por articulación se envían cinco posiciones repartidas en el 80 % del rango seguro. Tras cada una se esperan 1,5 s para que el servo se asiente y se promedia la posición medida durante 0,5 s. Con esas muestras se calcula:
-
-$$e_q = q_{\text{deseado}} - q_{\text{medido}}, \qquad e_{\max}=\max|e_q|, \qquad \bar e=\tfrac{1}{5}\textstyle\sum e_q$$
-
-El **desplazamiento de cero** es $\bar e$. La corrección (opción `--guardar`) lo escribe en `calibracion.yaml`, y desde ahí `PincherIO` envía $q_{\text{comando}} = q_{\text{deseado}} + \bar e$. Con `--verificar` se repite la medición con la corrección aplicada para mostrar que el error baja. La calibración se mide **sin** corrección y en el robot real: en modo simulado el error siempre es cero. Salidas: `calibracion.csv`, `calibracion.png` (medida contra deseada con la recta ideal) y `tabla.md`.
-
-Resultados en el robot real. La pinza se midió aparte, con `--articulaciones 5 --T 6`, porque en la primera corrida su cable se soltó y la lectura quedó fija en el centro del servo.
+Cada articulación va a cinco posiciones dentro del 80 % de su rango; en cada una se espera 1,5 s y se promedia la lectura 0,5 s. El error es $e_q = q_{\text{deseado}} - q_{\text{medido}}$ y el offset de cero es su promedio. La pinza se repitió aparte (`--articulaciones 5 --T 6`) porque su cable se soltó en la primera corrida.
 
 | Articulación | Error máx [°] | Error prom [°] | Error abs prom [°] | Offset de cero [°] | Pendiente medida/deseada |
 |---|---|---|---|---|---|
@@ -267,15 +244,13 @@ Resultados en el robot real. La pinza se midió aparte, con `--articulaciones 5 
 
 ![Calibración: posición medida contra deseada](evidencias/act05/calibracion.png)
 
-Datos: [`evidencias/act05/calibracion.csv`](evidencias/act05/calibracion.csv). El error más grande está en el hombro, que carga el peso de todo el brazo; aun así, las cinco articulaciones siguen la recta ideal con pendientes entre 0.998 y 1.027.
+El mayor error está en el hombro, que carga el peso del brazo. Datos: [`calibracion.csv`](evidencias/act05/calibracion.csv).
 
 ### Actividad 6. Límites seguros — `act06_limites`
 
-Exploración manual en pasos pequeños: `+` y `-` mueven la articulación 2° (el paso se puede cambiar con `paso`), e `inf` y `sup` marcan el límite encontrado justo antes del tope mecánico. Durante la exploración solo se aplica el rango del AX-12A (±150°). Al terminar se resta un margen de seguridad (5° por defecto), se valida que el rango siga siendo positivo y se escribe `limites.yaml`. Desde ese momento **todos** los programas rechazan valores fuera de estos límites, como exige la guía.
+Se movió cada articulación en pasos pequeños hasta justo antes del tope y se marcó ese punto; se usó la versión web `act06_web` (http://localhost:8091). Al guardar se resta un margen de 5° y se escribe `limites.yaml`, que todos los programas respetan. El tope superior de la pinza (110°) lo pone su mecanismo.
 
-También hay una versión web con sliders, `act06_web` (http://localhost:8091), que mueve cada articulación con trayectoria interpolada y marca los límites con botones; se usó para medir la tabla. El superior de la pinza (110°) lo fija la geometría de su mecanismo y no el servo.
-
-| Articulación | Límite inferior | Límite superior | Margen de seguridad |
+| Articulación | Límite inferior | Límite superior | Margen |
 |---|---|---|---|
 | Base | −145.0° | 145.0° | 5.0° |
 | Hombro | −80.0° | 61.0° | 5.0° |
@@ -285,9 +260,7 @@ También hay una versión web con sliders, `act06_web` (http://localhost:8091), 
 
 ### Actividad 7. Movimiento simultáneo — `act07_simultaneo`
 
-Las cinco configuraciones de la guía se ejecutan con una sola trayectoria quíntica de duración $T$ para las cinco articulaciones, así que todas arrancan y llegan a la vez. Antes de mover se revisa cada configuración contra los límites. Si una no es segura, no se ejecuta; con `--ajustar` se recorta al límite y la tabla registra la justificación. Para cada configuración se reporta la posición medida y el TCP calculado con la cinemática directa.
-
-Resultados en el robot real, con $T = 3$ s por configuración. Las cinco caben dentro de los límites de la Actividad 6, así que ninguna se modificó. El TCP se calcula con la cinemática directa del brazo recto (medidas de la Actividad 3) a partir de la posición **medida**.
+Las cinco configuraciones de la guía se ejecutaron con una trayectoria quíntica de 3 s en la que todas las articulaciones arrancan y llegan a la vez. Ninguna salía de los límites. El TCP se calculó con la FK sobre la posición medida.
 
 | # | Pedida [°] | Medida [°] | TCP medido [mm] |
 |---|---|---|---|
@@ -299,27 +272,18 @@ Resultados en el robot real, con $T = 3$ s por configuración. Las cinco caben d
 
 ![Movimiento simultáneo: posición deseada y medida de cada articulación](evidencias/act07/simultaneo.png)
 
-Datos por configuración: `evidencias/act07/config_1.csv` a `config_5.csv`.
-
 ### Actividad 8. Movimiento secuencial — `act08_secuencial`
 
-La misma configuración se alcanza de dos formas desde la pose segura. En la simultánea todas las articulaciones se mueven en $T$. En la secuencial se mueven base, hombro, codo, muñeca y pinza, una tras otra, cada una en $T_j$. La comparación usa la posición **medida**:
-
-- **Tiempo de ejecución:** duración real de cada registro.
-- **Trayectoria del TCP:** cinemática directa sobre cada muestra medida. Se reporta la longitud recorrida frente a la distancia en línea recta y se grafica en 3D y en planta.
-- **Suavidad:** jerk RMS del TCP. El movimiento secuencial se detiene entre articulaciones y recorre un camino en "escalera", más largo que el simultáneo.
-
-Resultados en el robot real con la configuración 2 (25, 25, 20, −20, 0): $T = 3$ s en el simultáneo y 1,5 s por articulación en el secuencial. La pinza ya estaba en 0°, así que el secuencial movió cuatro articulaciones.
+La configuración 2 se alcanzó de dos formas: simultánea (3 s) y secuencial (una articulación tras otra, 1,5 s cada una). Se compararon el tiempo, el recorrido del TCP y el jerk.
 
 | Métrica | Simultáneo | Secuencial |
 |---|---|---|
 | Tiempo de ejecución [s] | 3.00 | 6.00 |
-| Largo del recorrido del TCP [mm] | 182.0 | 266.9 |
+| Recorrido del TCP [mm] | 182.0 | 266.9 |
 | Distancia en línea recta [mm] | 174.6 | 181.0 |
-| Jerk RMS del TCP, trayectoria comandada [mm/s³] | 278 | 434 |
-| Jerk RMS del TCP, posición medida [mm/s³] | 135 790 | 127 859 |
+| Jerk RMS del TCP, comandado [mm/s³] | 278 | 434 |
 
-El secuencial tarda el doble y recorre un 47 % más, porque primero gira la base con el brazo vertical y luego extiende el brazo en un solo plano. El simultáneo combina el giro y la extensión en una curva más corta. En la trayectoria comandada, el secuencial tiene un 56 % más de jerk, porque arranca y frena cuatro veces. El jerk calculado con la posición medida es unas 500 veces mayor en los dos casos y no permite compararlos: es la resolución del encoder (0,29° por cuenta, unos 2 mm en el TCP) derivada tres veces cada 20 ms. La distancia en línea recta del simultáneo es menor porque el registro termina en $t = T$, cuando el servo todavía no ha llegado a la pose final.
+El secuencial tarda el doble, recorre un 47 % más y tiene más jerk porque arranca y frena cuatro veces. El jerk con la posición medida no sirve para comparar: el ruido del encoder derivado tres veces lo multiplica por 500.
 
 ![Recorrido del TCP: simultáneo y secuencial](evidencias/act08/tcp_comparacion.png)
 
@@ -329,21 +293,17 @@ El secuencial tarda el doble y recorre un 47 % más, porque primero gira la base
 
 ### Actividad 9. Interpolación — `act09_interpolacion`
 
-Entre dos configuraciones alejadas A y B se ejecutan tres métodos con la misma duración (sección 9): lineal, cúbico y quíntico. Se grafican posición, velocidad y aceleración planeadas, más la posición medida. La tabla compara velocidad, aceleración y jerk máximos. Para la interpolación lineal se agrega reposo antes y después: así aparece el salto de velocidad al arrancar y al frenar, que en el robot se nota como un golpe.
+Entre A = (−60, 20, −20, 20, 0) y B = (60, −20, 40, −30, 20) se ejecutaron interpolación lineal, cúbica y quíntica con $T = 6$ s (con 3 s se soltaba el cable de la base).
 
-Resultados en el robot real entre A = (−60, 20, −20, 20, 0) y B = (60, −20, 40, −30, 20), con $T = 6$ s. Con $T = 3$ s el cable entre la base y el hombro se soltaba por el giro rápido de 120° de la base.
-
-| Método | Vel. máx [°/s] | Acel. máx [°/s²] | Jerk RMS planeado [°/s³] | Jerk RMS medido [°/s³] |
-|---|---|---|---|---|
-| Lineal | 20.0 | 500.0 | 872 | 33 316 |
-| Cúbica | 30.0 | 19.7 | 23 | 38 056 |
-| Quíntica | 37.5 | 19.2 | 8 | 41 321 |
+| Método | Vel. máx [°/s] | Acel. máx [°/s²] | Jerk RMS planeado [°/s³] |
+|---|---|---|---|
+| Lineal | 20.0 | 500.0 | 872 |
+| Cúbica | 30.0 | 19.7 | 23 |
+| Quíntica | 37.5 | 19.2 | 8 |
 
 ![Comparación de los tres métodos en la base](evidencias/act09/comparacion_metodos.png)
 
-La lineal tiene la menor velocidad máxima, pero su velocidad salta de 0 a 20 °/s al arrancar y de 20 a 0 al frenar. Esos saltos producen los picos de aceleración: 500 °/s² con un paso de control de 20 ms. La cúbica arranca y frena con velocidad cero, pero su aceleración salta de 0 a ±19.7 °/s² en los extremos. La quíntica también lleva la aceleración a cero en los extremos y por eso tiene el menor jerk: 8 °/s³ contra 23 de la cúbica y 872 de la lineal. A cambio, su velocidad pico es la más alta.
-
-El jerk medido no permite comparar los métodos. El controlador publica la posición cada 0,16 s, así que la curva medida es una escalera, y derivarla tres veces da valores del orden de 10⁴ en los tres casos. En las gráficas de deseada contra medida se ve además un retardo de unos 0,5 s entre el comando y la posición del servo.
+La lineal salta en velocidad al arrancar y frenar, la cúbica salta en aceleración y la quíntica no salta en ninguna, por eso es la más suave. El servo va unos 0,5 s detrás del comando.
 
 | Lineal | Cúbica | Quíntica |
 |---|---|---|
@@ -351,13 +311,7 @@ El jerk medido no permite comparar los métodos. El controlador publica la posic
 
 ### Actividad 10. Trayectoria senoidal — `act10_sinusoide`
 
-Se ejecuta $q(t)=q_0+A\sin(2\pi f t)$ en una articulación con dos amplitudes y dos frecuencias, es decir, cuatro pruebas. Las que no caben en los límites ($q_0\pm A$) se omiten. Para cada prueba se grafica deseado contra medido y se calcula:
-
-$$e_{\max}=\max_k|q_d(t_k)-q_m(t_k)|, \qquad \text{RMSE}=\sqrt{\tfrac{1}{N}\textstyle\sum_k \big(q_d(t_k)-q_m(t_k)\big)^2}$$
-
-Al subir la frecuencia, el servo se retrasa respecto a la referencia y el error crece.
-
-Resultados en el robot real con la **muñeca**, $q_0 = 0°$ y 3 ciclos por prueba. Se eligió la muñeca y no la base porque el giro rápido de la base suelta el cable entre la base y el hombro (Actividad 9). Las cuatro pruebas quedan dentro de los límites seguros de la muñeca, de −96° a 90°.
+Se aplicó $q(t)=A\sin(2\pi f t)$ a la muñeca con dos amplitudes y dos frecuencias, 3 ciclos cada una (la base no, por el cable). Se calcularon el error máximo y el RMSE entre deseado y medido.
 
 | A [°] | f [Hz] | Error máx [°] | RMSE [°] | Error máx sin el retardo [°] | RMSE sin el retardo [°] |
 |---|---|---|---|---|---|
@@ -366,7 +320,7 @@ Resultados en el robot real con la **muñeca**, $q_0 = 0°$ y 3 ciclos por prueb
 | 25 | 0.2 | 18.16 | 10.83 | 3.31 | 1.08 |
 | 25 | 0.5 | 45.53 | 26.24 | 25.21 | 6.46 |
 
-El servo reproduce la amplitud completa en las cuatro pruebas (medida entre −24.9° y 24.6° para A = 25°), pero va unos 0,5 s detrás del comando. Casi todo el error viene de ese retardo, y por eso crece con A y con f. Para un seno, un retardo $\tau$ produce un error de amplitud $2A\sin(\pi f\tau)$: con f = 0.5 Hz y τ = 0.5 s son 0.71·2A, cerca de 35° para A = 25°. Las dos últimas columnas comparan la medida con la deseada desplazada 0,5 s. Con ese desplazamiento, el error baja a 1–3° en tres pruebas. En la de 25° y 0,5 Hz queda en 25°, porque el controlador publica la posición cada 0,16 s y a esa frecuencia solo hay unas 12 muestras por ciclo.
+El servo alcanza la amplitud completa pero va 0,5 s atrasado, por eso el error crece con A y f. Quitando ese retardo, el error baja a 1–3° salvo en la prueba más rápida.
 
 | | f = 0.2 Hz | f = 0.5 Hz |
 |---|---|---|
@@ -375,9 +329,7 @@ El servo reproduce la amplitud completa en las cuatro pruebas (medida entre −2
 
 ### Actividad 11. Cinemática directa — `act11_fk`
 
-Imprime la tabla DH (sección 7) y evalúa $x, y, z, \text{roll}, \text{pitch}, \text{yaw}$ para las cinco configuraciones de la Actividad 7. Con `--robot` lleva el robot a cada una, cada movimiento en 6 s, y compara la posición calculada con la del frame `phantomx_pincher_end_effector` en TF, relativo a `phantomx_pincher_arm_base_link`. Esa es la posición que dibuja RViz con el modelo del KIT.
-
-Cinemática directa con las medidas reales (sección 7):
+Se calculó la FK con la tabla DH (sección 7) para las cinco configuraciones de la Actividad 7:
 
 | q [°] | x [mm] | y [mm] | z [mm] | roll [°] | pitch [°] | yaw [°] |
 |---|---|---|---|---|---|---|
@@ -387,9 +339,7 @@ Cinemática directa con las medidas reales (sección 7):
 | 85, −20, 55, 25 | 10.7 | 122.9 | 368.4 | 0.0 | −30.0 | 85.0 |
 | 80, −35, 55, −45 | −12.7 | −72.1 | 415.0 | 180.0 | −65.0 | −100.0 |
 
-En la configuración 5, $q_2+q_3+q_4=-25°$: la pinza queda inclinada hacia atrás, más allá de la vertical. La extracción ZYX lo expresa con la representación equivalente $(\text{roll},\text{pitch},\text{yaw})=(180°,\,-180°-\theta,\,q_1-180°)$, que da la misma rotación.
-
-Comparación con RViz. La FK se evalúa con la posición **medida** de cada articulación, dos veces: con las medidas reales y con las medidas del URDF del KIT (base→hombro 54, hombro→codo 99.5, codo→muñeca 99.5, muñeca→`end_effector` 83.5 mm).
+Para validarla, se llevó el robot a cada configuración (`--robot`) y se comparó la FK, evaluada con las medidas del URDF del KIT, con la posición del `end_effector` que publica TF en RViz:
 
 | q pedida [°] | q medida [°] | FK, medidas reales [mm] | FK, medidas KIT [mm] | TF en RViz [mm] | \|FK KIT − TF\| [mm] |
 |---|---|---|---|---|---|
@@ -399,35 +349,27 @@ Comparación con RViz. La FK se evalúa con la posición **medida** de cada arti
 | 85, −20, 55, 25 | 84.8, −19.1, 56.0, 25.5 | (11.9, 129.7, 362.5) | (9.3, 100.9, 266.2) | (9.3, 100.9, 266.2) | 0.00 |
 | 80, −35, 55, −45 | 80.1, −34.9, 55.4, −44.9 | (−12.3, −69.9, 415.3) | (−9.7, −55.6, 304.9) | (−9.7, −55.6, 304.9) | 0.00 |
 
-Con las medidas del KIT, la FK coincide con RViz en menos de 0.5 mm. Los 0.42 mm de la configuración 2 se deben a que TF y la lectura de los servos no se tomaron en el mismo instante. Eso valida las ecuaciones. La diferencia contra la FK con medidas reales, unos 115 mm en z, es geométrica: el `arm_base_link` del URDF está sobre la caja de la base y no sobre la mesa (54 mm contra 127 mm hasta el hombro), y el `end_effector` del KIT queda en la base de los dedos (83.5 mm), no en la punta (115 mm). Para el robot del laboratorio se usan las medidas reales.
+Coinciden en menos de 0,5 mm, así que las ecuaciones están bien. La diferencia con las medidas reales es solo de dónde pone el URDF la base y la punta.
 
 ### Actividad 12. Cinemática inversa — `act12_ik`
 
-Recibe $x, y, z$ en mm y $\theta$ en grados (sección 8), calcula **todas** las soluciones y las muestra en una tabla. Cada solución se marca como codo arriba o codo abajo, con la base al frente o girada 180°. Las que violan los límites se descartan indicando la articulación culpable. Si el punto no es alcanzable, el programa lo informa. De las válidas ejecuta la más cercana a la configuración actual y verifica el resultado con cinemática directa. `--prueba` corre cinco puntos cartesianos distintos:
+Para cada punto $(x, y, z, \theta)$ se calcularon las cuatro soluciones (base al frente o girada, codo arriba o abajo), se descartaron las que salen de los límites y se ejecutó la más cercana a la pose actual. El TCP alcanzado se calculó con la FK sobre la posición medida.
 
-Resultados en el robot real con `--prueba`. Cada movimiento dura 6 s y el TCP alcanzado se calcula con la FK sobre la posición medida.
-
-| x, y, z [mm] | θ [°] | Soluciones dentro de límites | Elegida q1..q4 [°] | TCP alcanzado [mm] | Error [mm] |
+| x, y, z [mm] | θ [°] | Soluciones válidas | Elegida q1..q4 [°] | TCP alcanzado [mm] | Error [mm] |
 |---|---|---|---|---|---|
-| 200, 0, 250 | 0 | 1 de 4 | 0.0, −9.4, 88.7, 10.8 (frente, codo arriba) | 203.4, 0.0, 242.1 | 8.6 |
-| 180, 100, 200 | 30 | 1 de 4 | 29.1, 3.0, 72.7, 44.3 (frente, codo arriba) | 180.4, 98.9, 192.5 | 7.6 |
-| 150, −120, 180 | 45 | 2 de 4 | −38.7, 6.1, 67.2, 61.7 (frente, codo arriba) | 150.1, −119.1, 173.0 | 7.1 |
-| 220, 0, 150 | 60 | 1 de 4 | 0.0, 39.9, 26.2, 83.9 (frente, codo arriba) | 219.8, −1.1, 143.1 | 7.0 |
-| 0, 200, 220 | 30 | 2 de 4 | 90.0, 3.8, 60.1, 56.1 (frente, codo arriba) | 2.0, 202.8, 208.9 | 11.7 |
-| 160, 0, 120 | 90 | 0 de 4 | Ninguna: el codo arriba pide $q_4=101.4°$ y el límite es 90°. No se ejecuta. | — | — |
-| 400, 0, 200 | 0 | — | Fuera de alcance: $\lvert\cos\delta\rvert>1$. Se informa y no se mueve. | — | — |
+| 200, 0, 250 | 0 | 1 de 4 | 0.0, −9.4, 88.7, 10.8 | 203.4, 0.0, 242.1 | 8.6 |
+| 180, 100, 200 | 30 | 1 de 4 | 29.1, 3.0, 72.7, 44.3 | 180.4, 98.9, 192.5 | 7.6 |
+| 150, −120, 180 | 45 | 2 de 4 | −38.7, 6.1, 67.2, 61.7 | 150.1, −119.1, 173.0 | 7.1 |
+| 220, 0, 150 | 60 | 1 de 4 | 0.0, 39.9, 26.2, 83.9 | 219.8, −1.1, 143.1 | 7.0 |
+| 0, 200, 220 | 30 | 2 de 4 | 90.0, 3.8, 60.1, 56.1 | 2.0, 202.8, 208.9 | 11.7 |
+| 160, 0, 120 | 90 | 0 de 4 | Ninguna: pide $q_4 = 101.4°$ y el límite es 90°. | — | — |
+| 400, 0, 200 | 0 | — | Fuera de alcance. No se mueve. | — | — |
 
-Cada punto tiene cuatro soluciones: base al frente o girada 180°, y codo arriba o abajo. La mayoría se descarta porque el codo abajo exige un hombro mayor a 61° o porque la base girada sale de ±145°. En los puntos 3 y 5 quedan dos soluciones válidas. Se elige la de base al frente, porque es la más cercana a la configuración de la que viene el robot.
-
-El error de posición está entre 7 y 12 mm, y casi todo es en $z$: el TCP queda de 6 a 11 mm por debajo del objetivo, mientras que en $x$ y $y$ el error es de 1 a 3 mm. Con el brazo extendido, el peso abre el juego de los AX-12A, que dejan la articulación hasta un par de cuentas (0,3° cada una) antes de corregir. A unos 300 mm del hombro, una desviación de 1–2° en el hombro o en el codo baja la punta de 5 a 10 mm.
+El error es de 7 a 12 mm, casi todo en $z$: con el brazo extendido el peso lo baja por el juego de los servos.
 
 ### Actividad 13. Enseñanza y repetición — `act13_ensenanza`
 
-Consola con comandos para mover (`mover`, `jog`), guardar con nombre (`guardar`), listar, borrar, cambiar el tiempo de transición (`tiempo`), reproducir en el orden registrado (`reproducir [veces]`) y detener (`detener`). La reproducción corre en un hilo aparte que revisa una bandera de parada en cada punto, así que `detener` funciona en medio de un movimiento. Las poses se guardan en `poses.yaml` (formato YAML, como pide la guía). Se guarda la pose **comandada**, no la medida, para que la corrección de cero no se acumule al repetir. La guía pide al menos ocho poses.
-
-También hay una versión web con sliders, `act13_web` (http://localhost:8092), que reutiliza la misma clase `Ensenanza` y tiene botones para guardar con nombre, ir a una pose, borrar, cambiar el tiempo de transición, reproducir y detener. Mientras reproduce, los sliders se bloquean. Con ella se grabó el video.
-
-Poses enseñadas en el robot real ([`evidencias/act13/poses.yaml`](evidencias/act13/poses.yaml)), reproducidas en este orden con 2 s de transición:
+Con la versión web `act13_web` (http://localhost:8092) se movió el robot con sliders, se guardaron 9 poses con nombre en [`poses.yaml`](evidencias/act13/poses.yaml) y se reprodujeron en orden con 2 s de transición. También se pueden borrar, cambiar el tiempo y detener la reproducción.
 
 | # | Nombre | Base | Hombro | Codo | Muñeca | Pinza |
 |---|---|---|---|---|---|---|
@@ -443,51 +385,21 @@ Poses enseñadas en el robot real ([`evidencias/act13/poses.yaml`](evidencias/ac
 
 ### Actividad 14. Trazado de una figura — `act14_trazado`
 
-La trayectoria se define con puntos cartesianos y se resuelve con la cinemática inversa:
-
-1. La figura (triángulo, cuadrado, círculo de 36 puntos o iniciales con letras de `figuras.py`) se escala y se ubica en un plano horizontal de altura $z$, con la herramienta inclinada $\theta$ (90° = vertical).
-2. Cada trazo se completa con aproximación, bajada, dibujo y subida de la pluma, y se densifica cada 2 mm.
-3. Se resuelve la IK de **todos** los puntos antes de mover. Si alguno no es alcanzable, viola límites o provoca un salto articular mayor a 5° (cambio de rama de la IK), no se mueve nada y se informa el punto.
-4. Los tiempos salen de la velocidad de trazo (20 mm/s por defecto).
-5. Mientras dibuja, publica en `/lab5/trazo` la línea que recorre el TCP medido (roja) sobre el plan (gris). Así funciona el trazado virtual en RViz.
-
-Con marcador real, el largo extra de la punta se pasa con `--herramienta` y se suma a $L_4$ en la cinemática.
-
-Resultado en el robot real, con trazado virtual en RViz: un cuadrado de 60 mm centrado en (180, 0) mm, en un plano horizontal a 150 mm de altura, con la pinza inclinada 60° y el trazo a 10 mm/s. Con la pinza vertical (θ = 90°) y cerca de la mesa no hay solución dentro de los límites, porque la muñeca tendría que pasar de 90°. Por eso el plano se subió y la pinza se inclinó. El plan tiene 141 puntos, todos resueltos por IK antes de mover, y dura 28 s.
-
-En RViz, el display "Trazo (Act. 14)" de `kit.rviz` dibuja el plan en gris y, en rojo, el recorrido del TCP calculado con la FK sobre la posición medida. La línea se dibuja con las medidas reales. Como el modelo del KIT es más corto (Actividad 11), en RViz no coincide con la punta de la pinza, pero sí queda a la altura correcta respecto al hombro.
+Se definió un cuadrado de 60 mm centrado en (180, 0) mm a 150 mm de altura, con la pinza inclinada 60°. Se dividió en puntos cada 2 mm (141 en total), se resolvió la IK de todos antes de mover y se recorrió a 10 mm/s. El trazado es virtual: el programa publica en `/lab5/trazo` el plan (gris) y el recorrido medido (rojo), y RViz los dibuja.
 
 ![Trazado del cuadrado: plan y recorrido medido](evidencias/act14/trazado.png)
 
-Error de seguimiento: 15.0 mm como máximo y 10.4 mm en promedio. Vista desde arriba, la figura sale casi exacta (1–3 mm en $x$ y $y$). La mayor parte del error es en $z$: el TCP pasa unos 10 mm por debajo del plano. Es la misma caída por gravedad y juego de los servos de la Actividad 12. Datos: `evidencias/act14/trazado.csv`.
+Error máximo 15,0 mm y promedio 10,4 mm. Visto desde arriba la figura sale casi exacta; el error es en $z$, por la misma caída de la Actividad 12. Datos: [`trazado.csv`](evidencias/act14/trazado.csv).
 
 ### Actividad 15. Coreografía — `act15_coreografia`
 
-La coreografía es una lista de keyframes `{t, q}` en `coreografia.yaml`. Cada uno dice dónde debe estar el robot en qué segundo de la canción. Entre keyframes se usa interpolación quíntica, que pasa por cada pose exactamente en su tiempo. Antes de ejecutar, el programa valida los requisitos de la guía:
+Se eligió **"Pedro"** (Raffaella Carrà, remix de Jaxomy y Agatino Romero). Con `librosa` se midió el tempo (152 BPM, un compás cada 1,58 s) y dónde empieza el drop (42,2 s). Se escribieron 30 keyframes en [`coreografia.yaml`](evidencias/act15/coreografia.yaml): en la intro un cambio cada dos compases, en el drop uno por compás. Entre keyframes se usa interpolación quíntica. El programa valida que empiece y termine en la pose segura, dure más de 45 s y mueva cada articulación más de 10°; luego arranca la canción y el robot a la vez.
 
-- empieza y termina en la pose segura;
-- dura al menos 45 s;
-- cada una de las cinco articulaciones recorre al menos 10°;
-- todos los keyframes están dentro de los límites seguros;
-- aviso si alguna articulación supera 150 °/s.
-
-Al ejecutar cuenta 3-2-1 y arranca el audio con `ffplay` en el mismo instante que la trayectoria, sin intervención manual. Si se desfasa, se compensa con `retraso_audio_s`. Los tiempos de los keyframes se ajustan marcando los momentos identificables de la canción en un editor de audio.
-
-
-Resultado en el robot real con **"Pedro"** (Raffaella Carrà, remix de Jaxomy y Agatino Romero), la opción 2 de la guía. Los tiempos se midieron sobre el audio con `librosa`: tempo de 152 BPM, un compás (4 tiempos) cada 1,58 s, primer golpe en 0,33 s. Por la energía de la señal, la canción tiene una intro suave de 0 a 41,6 s y un drop de 42,2 a 67,8 s. La coreografía ([`evidencias/act15/coreografia.yaml`](evidencias/act15/coreografia.yaml)) dura 67,8 s y tiene 30 keyframes:
-
-- **Intro (0–38,5 s):** un cambio cada 2 compases. Despierta, mira a los lados, hace una reverencia abriendo la pinza y cabecea.
-- **Drop (42,2 s):** abre la pinza y se inclina justo en el golpe del drop.
-- **Drop (43,7–65,8 s):** un cambio por compás. Primero base y pinza alternadas, luego la muñeca, después base con el brazo arriba y al final se encoge y se estira.
-- **67,8 s:** vuelve a la pose segura al terminar el drop.
-
-El giro de la base en el drop se limitó a ±20° (50 °/s de pico), porque los giros rápidos sueltan el cable entre la base y el hombro (Actividad 9). Las cinco articulaciones recorren entre 60° y 90°, y ningún keyframe sale de los límites. La ejecución duró 67,8 s sin intervención manual. Al grabar, la canción arranca en el instante en que el robot empieza a moverse (`t = 0`).
+La ejecución duró 67,8 s sin intervención. El giro de la base en el drop se limitó a ±20° por el cable.
 
 | Plan | Deseado contra medido |
 |---|---|
 | ![](evidencias/act15/coreografia_plan.png) | ![](evidencias/act15/coreografia.png) |
-
-En los tramos del drop, el error entre deseado y medido llega a 30–55°. Son cambios de un compás (1,58 s), y el servo va unos 0,5 s detrás del comando (Actividades 9 y 10). Aun así, cada articulación recorre su rango completo, de 60° a 90°.
 
 ## 7. Cinemática directa
 
