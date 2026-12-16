@@ -526,23 +526,35 @@ Con $s=t/T\in[0,1]$ y $\Delta q=q_f-q_0$:
 
 ### Requisitos
 
-Ubuntu 26.04 LTS, ROS 2 Lyrical Luth Desktop y las dependencias del repositorio base, más `python3-numpy`, `python3-matplotlib`, `python3-yaml` y `ffmpeg` (para el audio de la coreografía).
+Ubuntu 26.04 LTS, ROS 2 Lyrical Luth Desktop, `python3-numpy`, `python3-matplotlib`, `python3-yaml` y `ffmpeg` (para el audio de la coreografía).
+
+El repositorio solo contiene el paquete propio `lab5_pincher`. Los otros tres paquetes del workspace son de terceros y se copian a `Lab5_PhantomX_codigo_base/src/` desde su origen:
+
+| Paquete | Origen | Uso |
+|---|---|---|
+| `pincher_control` | Repositorio base del curso (`phantom_ws/src`) | Controlador DYNAMIXEL (`control_servo`) y GUI de sliders |
+| `pincher_description` | Repositorio base del curso | Dependencia del launch de `pincher_control` |
+| `phantomx_pincher_description` | [KIT_Phantom_X_Pincher_ROS2](https://github.com/labsir-un/KIT_Phantom_X_Pincher_ROS2) (`phantom_ws/src`, mallas con Git LFS) | Modelo del robot real que se ve en RViz |
+
+En `pincher_control/pincher_gui.py` el rango del slider de la pinza se amplió de ±90° a ±150° (`JOINT_LIMITS_DEG['gripper']`), porque la pinza se cierra hasta ±150° (Actividad 6).
 
 ### Compilación
 
 ```bash
 source /opt/ros/lyrical/setup.bash
-cd ~/ros2_lyrical/phantom_ws
-colcon build --symlink-install
+cd Lab5_PhantomX_codigo_base
+colcon build --symlink-install --cmake-args -DPython3_EXECUTABLE=/usr/bin/python3
 source install/setup.bash
 ```
 
+`-DPython3_EXECUTABLE` fuerza el Python del sistema, que es el que tiene `catkin_pkg`. Sin esa opción, si hay otro `python3` en el `PATH`, CMake puede tomar ese.
+
 ### Ejecución
 
-Terminal 1, sistema del curso. Primero sin hardware; luego `use_hardware:=true` y el `motor_model` del robot asignado:
+Terminal 1, el sistema completo: controlador con el robot real, puente de nombres `kit_joint_states`, `robot_state_publisher` con el modelo del KIT y RViz (con el display del trazo de la Actividad 14). Con `start_gui:=true` abre también la GUI de sliders:
 
 ```bash
-ros2 launch pincher_control pincher_system.launch.py use_hardware:=false start_gui:=false use_meshes:=true
+ros2 launch lab5_pincher sistema_kit.launch.py
 ```
 
 Terminal 2, la actividad:
@@ -552,16 +564,16 @@ Terminal 2, la actividad:
 | 2 | `ros2 run lab5_pincher act02_identificar` |
 | 4 | `ros2 run lab5_pincher act04_individual` · `--auto` |
 | 5 | `ros2 run lab5_pincher act05_calibracion` · `--guardar` · `--verificar` |
-| 6 | `ros2 run lab5_pincher act06_limites --margen 5` |
+| 6 | `ros2 run lab5_pincher act06_limites --margen 5` · web: `act06_web` (http://localhost:8091) |
 | 7 | `ros2 run lab5_pincher act07_simultaneo --T 3` |
 | 8 | `ros2 run lab5_pincher act08_secuencial --config 2` |
-| 9 | `ros2 run lab5_pincher act09_interpolacion --A "-60 20 -20 20 0" --B "60 -20 40 -30 20"` |
-| 10 | `ros2 run lab5_pincher act10_sinusoide --articulacion 1 --amplitudes 10 25 --frecuencias 0.2 0.5` |
+| 9 | `ros2 run lab5_pincher act09_interpolacion --A "-60 20 -20 20 0" --B "60 -20 40 -30 20" --T 6` |
+| 10 | `ros2 run lab5_pincher act10_sinusoide --articulacion 4 --amplitudes 10 25 --frecuencias 0.2 0.5` |
 | 11 | `ros2 run lab5_pincher act11_fk --tabla --robot` |
 | 12 | `ros2 run lab5_pincher act12_ik` · `--prueba` |
-| 13 | `ros2 run lab5_pincher act13_ensenanza` |
-| 14 | `ros2 run lab5_pincher act14_trazado --figura iniciales --texto AB` |
-| 15 | `ros2 run lab5_pincher act15_coreografia --prueba` · `--audio cancion.mp3` |
+| 13 | `ros2 run lab5_pincher act13_ensenanza` · web: `act13_web` (http://localhost:8092) |
+| 14 | `ros2 run lab5_pincher act14_trazado` (cuadrado por defecto) · `--figura iniciales --texto AB` |
+| 15 | `ros2 run lab5_pincher act15_coreografia --prueba` · sin opciones para ejecutar |
 
 Orden recomendado: la Actividad 6 va justo después de la 4, porque todas las demás dependen de los límites seguros. La 5 va después de la 6.
 
@@ -588,16 +600,22 @@ _(Insertar aquí las imágenes y las tablas `tabla.md` de las corridas en el rob
 
 ## 12. Plano de planta
 
-_(Insertar el plano de planta del puesto de trabajo: ubicación del robot, la mesa, el área de dibujo de la Actividad 14 y la zona de seguridad.)_ Como referencia, la zona de dibujo por defecto está centrada en $x=140$ mm, $y=0$ y mide 50 mm.
+_(Insertar el plano de planta del puesto de trabajo: ubicación del robot, la mesa, el área de dibujo de la Actividad 14 y la zona de seguridad.)_ Como referencia, la zona de dibujo de la Actividad 14 está centrada en $x=180$ mm, $y=0$, mide 60 mm y está a 150 mm sobre la mesa.
 
 ## 13. Videos
 
 Todos los videos empiezan con la introducción oficial del laboratorio LabSIR.
 
-- Movimiento individual, simultáneo y secuencial: _(enlace)_
-- Enseñanza y repetición de poses: _(enlace)_
-- Trazado de la figura: _(enlace)_
-- Coreografía completa: _(enlace)_
+Los videos están en YouTube; aquí solo van los enlaces. Para cada uno, reemplaza `ID` por el identificador del video (lo que va después de `youtu.be/`): la miniatura enlaza al video.
+
+| Actividad | Video |
+|---|---|
+| 4. Movimiento individual | [![Act. 4](https://img.youtube.com/vi/ID/0.jpg)](https://youtu.be/ID) |
+| 7. Movimiento simultáneo | [![Act. 7](https://img.youtube.com/vi/ID/0.jpg)](https://youtu.be/ID) |
+| 8. Movimiento secuencial | [![Act. 8](https://img.youtube.com/vi/ID/0.jpg)](https://youtu.be/ID) |
+| 13. Enseñanza y repetición de poses | [![Act. 13](https://img.youtube.com/vi/ID/0.jpg)](https://youtu.be/ID) |
+| 14. Trazado de la figura | [![Act. 14](https://img.youtube.com/vi/ID/0.jpg)](https://youtu.be/ID) |
+| 15. Coreografía completa | [![Act. 15](https://img.youtube.com/vi/ID/0.jpg)](https://youtu.be/ID) |
 
 ## 14. Lista de entregables
 
@@ -606,7 +624,7 @@ Todos los videos empiezan con la introducción oficial del laboratorio LabSIR.
 - [x] Código fuente (`src/lab5_pincher`)
 - [ ] Plano de planta (sección 12)
 - [x] Desarrollo de la cinemática directa e inversa (secciones 7 y 8)
-- [ ] Gráficas de calibración, interpolación y trayectoria senoidal con el robot real (sección 11)
+- [x] Gráficas de calibración, interpolación y trayectoria senoidal con el robot real (Actividades 5, 9 y 10)
 - [ ] Video de movimientos, enseñanza y trazado (sección 13)
 - [ ] Video completo de la coreografía (sección 13)
 - [ ] Conclusiones individuales (sección 15)

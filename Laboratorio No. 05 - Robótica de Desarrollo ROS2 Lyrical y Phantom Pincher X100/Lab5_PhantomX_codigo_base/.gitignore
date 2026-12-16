@@ -3,3 +3,7 @@ install/
 log/
 __pycache__/
 *.pyc
+# Paquetes de terceros: se obtienen de sus repositorios (ver README, sección 10)
+src/pincher_control/
+src/pincher_description/
+src/phantomx_pincher_description/
