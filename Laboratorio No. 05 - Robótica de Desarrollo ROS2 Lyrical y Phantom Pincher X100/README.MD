@@ -627,7 +627,9 @@ _(Insertar aquí las imágenes y las tablas `tabla.md` de las corridas en el rob
 
 ## 12. Plano de planta
 
-_(Insertar el plano de planta del puesto de trabajo: ubicación del robot, la mesa, el área de dibujo de la Actividad 14 y la zona de seguridad.)_ Como referencia, la zona de dibujo de la Actividad 14 está centrada en $x=180$ mm, $y=0$, mide 60 mm y está a 150 mm sobre la mesa.
+![Plano de planta del puesto](evidencias/plano/plano_planta.png)
+
+Vista superior en el frame de la base ($x_0$ hacia adelante, $y_0$ a la izquierda; origen en el eje de la base). Las huellas de la placa del KIT, las cuatro canecas, la zona de recolección, la bomba y las manijas salen del URDF `phantomx_pincher.urdf`. El círculo azul es el alcance máximo con el brazo horizontal ($L_2+L_3+L_4 = 324$ mm, medidas reales). La zona roja es la que la base no alcanza por su límite seguro de ±145° (Actividad 6). El cuadrado verde es la zona de trazado de la Actividad 14 (60 × 60 mm centrado en $x = 180$ mm, a 150 mm sobre la mesa). Se regenera con `python3 evidencias/plano/plano_planta.py`.
 
 ## 13. Videos
 
@@ -649,7 +651,7 @@ Los videos están en YouTube; aquí solo van los enlaces. Para cada uno, reempla
 - [x] Descripción de la solución planteada (secciones 1 a 4)
 - [x] Diagrama de flujo de las acciones del robot (sección 5)
 - [x] Código fuente (`src/lab5_pincher`)
-- [ ] Plano de planta (sección 12)
+- [x] Plano de planta (sección 12)
 - [x] Desarrollo de la cinemática directa e inversa (secciones 7 y 8)
 - [x] Gráficas de calibración, interpolación y trayectoria senoidal con el robot real (Actividades 5, 9 y 10)
 - [ ] Video de movimientos, enseñanza y trazado (sección 13)
