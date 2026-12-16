@@ -32,7 +32,7 @@ def main():
         planeado, filas = {}, []
         for metodo in ('lineal', 'cubica', 'quintica'):
             print(f'\n{metodo}: {fmt(A, 0)} -> {fmt(B, 0)}')
-            io.move_to(A, max(2.0, io.default_duration(io.last_command(), A)))
+            io.move_to(A, max(args.T, io.default_duration(io.last_command(), A)))
             io.settle(0.8, 0.2)
             t, Q, Qd, Qdd = tr.interpolate(A, B, args.T, metodo, io.rate)
             log = io.run(t, Q)

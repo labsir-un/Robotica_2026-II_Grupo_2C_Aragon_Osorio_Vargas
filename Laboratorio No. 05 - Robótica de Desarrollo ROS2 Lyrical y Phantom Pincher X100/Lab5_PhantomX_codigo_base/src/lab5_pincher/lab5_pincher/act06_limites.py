@@ -21,7 +21,7 @@ from lab5_pincher._util import confirm, run_main, tabla_md
 from lab5_pincher.config import NOMBRES
 
 # Límites del modelo URDF del curso: nunca se pasan durante la exploración.
-DUROS = np.array([[-150, 150], [-150, 150], [-150, 150], [-150, 150], [-90, 90]], dtype=float)
+DUROS = np.array([[-150, 150], [-150, 150], [-150, 150], [-150, 150], [-150, 150]], dtype=float)
 
 
 def main():

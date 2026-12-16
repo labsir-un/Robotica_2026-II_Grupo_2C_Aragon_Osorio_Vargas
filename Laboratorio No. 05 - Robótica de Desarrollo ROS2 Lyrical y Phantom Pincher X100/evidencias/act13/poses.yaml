@@ -1,0 +1,66 @@
+# Poses de la Actividad 13 [grados]
+tiempo_transicion_s: 2.0
+poses:
+- nombre: base
+  q_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+- nombre: pose 1
+  q_deg:
+  - 45.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+- nombre: pose 2
+  q_deg:
+  - 45.0
+  - 30.0
+  - 0.0
+  - 0.0
+  - 0.0
+- nombre: pose 3
+  q_deg:
+  - 0.0
+  - 0.0
+  - 40.0
+  - 0.0
+  - 0.0
+- nombre: pose 4
+  q_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 40.0
+  - 0.0
+- nombre: pose 5
+  q_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 40.0
+  - 59.0
+- nombre: pose 6
+  q_deg:
+  - 0.0
+  - 0.0
+  - 49.0
+  - 40.0
+  - 59.0
+- nombre: pose 7
+  q_deg:
+  - 76.0
+  - 12.0
+  - 49.0
+  - 40.0
+  - 59.0
+- nombre: pose 8
+  q_deg:
+  - -37.0
+  - -17.0
+  - -48.0
+  - -25.0
+  - -139.0

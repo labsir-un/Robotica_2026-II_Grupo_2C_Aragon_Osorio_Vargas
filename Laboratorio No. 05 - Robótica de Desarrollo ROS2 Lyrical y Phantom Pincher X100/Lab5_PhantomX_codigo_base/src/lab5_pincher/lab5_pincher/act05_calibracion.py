@@ -29,6 +29,7 @@ def main():
     ap.add_argument('--puntos', type=int, default=5)
     ap.add_argument('--fraccion', type=float, default=0.8,
                     help='fracción del rango seguro a recorrer (defecto 0.8)')
+    ap.add_argument('--T', type=float, default=2.0, help='duración de cada movimiento [s] (defecto 2)')
     ap.add_argument('--guardar', action='store_true', help='escribir offsets en calibracion.yaml')
     ap.add_argument('--verificar', action='store_true', help='medir con la corrección aplicada')
     args = ap.parse_args()
@@ -47,11 +48,11 @@ def main():
             for obj in objetivos:
                 q = io.ref_pose.copy()
                 q[i] = obj
-                io.move_to(q, 2.0)
+                io.move_to(q, args.T)
                 m = io.settle(1.5, 0.5)[i]
                 medidos.append(m)
                 print(f'  deseado {obj:7.2f}°  medido {m:7.2f}°  error {obj - m:+6.2f}°')
-            io.move_to(io.ref_pose, 2.0)
+            io.move_to(io.ref_pose, args.T)
             d, m = np.array(objetivos), np.array(medidos)
             e = d - m
             pendiente, corte = np.polyfit(d, m, 1)

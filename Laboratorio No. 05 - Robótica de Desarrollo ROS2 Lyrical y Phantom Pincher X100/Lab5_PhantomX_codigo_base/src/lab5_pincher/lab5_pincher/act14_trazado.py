@@ -26,12 +26,16 @@ from lab5_pincher.trazado import Plano, a_3d, recorrido, resolver, tiempos
 
 def marcador(io, ident, puntos, color, ancho=0.003):
     m = Marker()
-    m.header.frame_id = 'world'
+    # La FK usa la mesa como origen; en el modelo del KIT el hombro está 54 mm sobre
+    # arm_base_link y en el robot real 127 mm sobre la mesa: se baja la línea 73 mm
+    # para que el trazo quede a la altura correcta respecto al hombro.
+    m.header.frame_id = 'phantomx_pincher_arm_base_link'
     m.header.stamp = io.node.get_clock().now().to_msg()
     m.ns, m.id, m.type, m.action = 'lab5', ident, Marker.LINE_LIST, Marker.ADD
     m.scale.x = ancho
     m.color.r, m.color.g, m.color.b, m.color.a = color
     m.pose.orientation.w = 1.0
+    m.pose.position.z = -(0.127 - 0.054)
     m.points = [Point(x=float(p[0]), y=float(p[1]), z=float(p[2])) for p in puntos]
     return m
 
@@ -51,13 +55,13 @@ def main():
     ap.add_argument('--figura', choices=['triangulo', 'cuadrado', 'circulo', 'iniciales'],
                     default='cuadrado')
     ap.add_argument('--texto', default='', help='iniciales, ej. JC')
-    ap.add_argument('--centro', type=float, nargs=2, default=[140.0, 0.0], help='x y [mm]')
-    ap.add_argument('--tamano', type=float, default=50.0, help='[mm]')
-    ap.add_argument('--z', type=float, default=20.0, help='altura del plano de dibujo [mm]')
-    ap.add_argument('--theta', type=float, default=90.0, help='inclinación de la herramienta [°]')
+    ap.add_argument('--centro', type=float, nargs=2, default=[180.0, 0.0], help='x y [mm]')
+    ap.add_argument('--tamano', type=float, default=60.0, help='[mm]')
+    ap.add_argument('--z', type=float, default=150.0, help='altura del plano de dibujo [mm]')
+    ap.add_argument('--theta', type=float, default=60.0, help='inclinación de la herramienta [°]')
     ap.add_argument('--herramienta', type=float, default=0.0,
                     help='largo extra de la punta más allá del TCP [mm]')
-    ap.add_argument('--velocidad', type=float, default=20.0, help='velocidad de trazo [mm/s]')
+    ap.add_argument('--velocidad', type=float, default=10.0, help='velocidad de trazo [mm/s]')
     ap.add_argument('--levantar', type=float, default=20.0, help='altura de la pluma arriba [mm]')
     ap.add_argument('--rotacion', type=float, default=0.0, help='girar la figura [°]')
     ap.add_argument('--solo-plan', action='store_true', help='planear y graficar sin mover')
@@ -88,7 +92,7 @@ def main():
             print(f'Solo plan. Gráfica en {out}')
             return
 
-        io.move_to(Q[0])
+        io.move_to(Q[0], 6.0)
         dibujado = []
 
         def cada_paso(i, qd, qm):
@@ -100,7 +104,7 @@ def main():
 
         log = io.run(t, Q, callback=cada_paso)
         io.settle(0.5, 0.2)
-        io.go_safe()
+        io.go_safe(6.0)
         log.save_csv(out / 'trazado.csv')
         real = np.array(dibujado)
         plotting.tcp_3d({'plan': P, 'medido': real}, out / 'trazado.png',

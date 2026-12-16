@@ -1,0 +1,41 @@
+# Coreografía de la Actividad 15 con "Pedro" (Raffaella Carrà, remix Jaxomy y Agatino Romero),
+# opción 2 de la guía. Grados: [base, hombro, codo, muñeca, pinza].
+#
+# Tiempos medidos sobre el audio con librosa: 152 BPM, compás de 4 tiempos = 1,58 s,
+# primer golpe en 0,33 s. Secciones por energía: intro suave 0–41,6 s, drop 42,2–67,8 s.
+# Intro: un cambio cada 2 compases (3,16 s). Drop: un cambio por compás (1,58 s).
+# Termina en la pose segura al acabar el drop (67,8 s).
+cancion: "Pedro - Raffaella Carrà, Jaxomy, Agatino Romero (opción 2)"
+audio: ""
+retraso_audio_s: 0.0
+keyframes:
+  - {t: 0.0,  q: [0, 0, 0, 0, 0],          nota: "pose segura"}
+  - {t: 3.5,  q: [0, -10, 30, 30, 0],      nota: "intro: despierta"}
+  - {t: 6.8,  q: [35, -10, 30, 30, 0],     nota: "mira a un lado"}
+  - {t: 10.0, q: [-35, -10, 30, 30, 0],    nota: "mira al otro"}
+  - {t: 13.1, q: [0, 15, 30, 40, 60],      nota: "reverencia y abre la pinza"}
+  - {t: 16.3, q: [0, -15, 20, -20, 0],     nota: "se levanta"}
+  - {t: 19.4, q: [40, -15, 20, -20, 60],   nota: ""}
+  - {t: 22.6, q: [-40, -15, 20, -20, 0],   nota: ""}
+  - {t: 25.8, q: [0, 10, 45, 30, 0],       nota: "cabeceo"}
+  - {t: 28.9, q: [0, 10, 45, -30, 60],     nota: ""}
+  - {t: 32.1, q: [0, 10, 45, 30, 0],       nota: ""}
+  - {t: 35.3, q: [30, 20, 40, 40, 0],      nota: ""}
+  - {t: 38.5, q: [0, -20, 10, 10, 0],      nota: "se prepara para el drop"}
+  - {t: 42.2, q: [0, -25, 50, 40, 90],     nota: "DROP"}
+  - {t: 43.7, q: [20, -25, 50, 40, 0],     nota: "drop: base y pinza a compás"}
+  - {t: 45.3, q: [-20, -25, 50, 40, 90],   nota: ""}
+  - {t: 46.9, q: [20, -25, 50, 40, 0],     nota: ""}
+  - {t: 48.5, q: [-20, -25, 50, 40, 90],   nota: ""}
+  - {t: 50.0, q: [0, 15, 40, -40, 0],      nota: "muñeca a compás"}
+  - {t: 51.6, q: [0, 15, 40, 40, 90],      nota: ""}
+  - {t: 53.2, q: [0, 15, 40, -40, 0],      nota: ""}
+  - {t: 54.8, q: [0, 15, 40, 40, 90],      nota: ""}
+  - {t: 56.4, q: [20, 0, 60, 0, 0],        nota: "brazo arriba, base a compás"}
+  - {t: 57.9, q: [-20, 0, 60, 0, 90],      nota: ""}
+  - {t: 59.5, q: [20, 0, 60, 0, 0],        nota: ""}
+  - {t: 61.1, q: [-20, 0, 60, 0, 90],      nota: ""}
+  - {t: 62.7, q: [0, -30, 70, 50, 0],      nota: "se encoge"}
+  - {t: 64.3, q: [0, 30, 10, -30, 90],     nota: "se estira"}
+  - {t: 65.8, q: [0, -30, 70, 50, 0],      nota: "se encoge"}
+  - {t: 67.8, q: [0, 0, 0, 0, 0],          nota: "fin del drop: pose segura"}

@@ -1,17 +1,17 @@
 """Cinemática directa e inversa del PhantomX Pincher X100 (Actividades 11 y 12).
 
-Convenciones (las mismas del modelo pincher_description del curso):
+Convenciones (robot real y modelo phantomx_pincher_description del KIT):
 - Ángulos articulares en RADIANES dentro de este módulo, con el mismo signo
   que usa /pincher/command y RViz.
-- En q = (0, 0, 0, 0) el brazo superior está casi vertical, el antebrazo y la
-  pinza horizontales, apuntando hacia +X.
-- q2, q3 y q4 positivos inclinan el brazo hacia abajo.
+- En q = (0, 0, 0, 0) el brazo está recto y vertical (cero absoluto del AX-12A,
+  raw 512), como el robot real.
+- q2, q3 y q4 positivos inclinan el brazo hacia +X (hacia adelante); q1
+  positivo gira la base de +X hacia +Y.
 - theta (Actividad 12) = inclinación de la pinza respecto a la horizontal,
   positiva hacia abajo: theta = 0 pinza horizontal, theta = pi/2 apuntando
-  al piso. Se cumple theta = q2 + q3 + q4.
+  al piso. Se cumple theta = q2 + q3 + q4 - pi/2.
 
-Medidas tomadas de robot.xacro (pincher_description). Reemplázalas por las
-que midas en la Actividad 3 si son distintas.
+Medidas del robot real (Actividad 3), con la base en la mesa.
 """
 
 from __future__ import annotations
@@ -23,13 +23,11 @@ from typing import List, Optional, Sequence, Tuple
 import numpy as np
 
 # ------------------------------------------------------------------ medidas [m]
-D1 = 0.08945            # altura del eje del hombro sobre la base
-LM = 0.0315             # desfase horizontal del brazo superior (forma de L)
-L2_RAW = 0.1010         # largo vertical del brazo superior
-L2 = math.hypot(L2_RAW, LM)          # distancia efectiva hombro -> codo
-BETA = math.atan2(L2_RAW, LM)        # ángulo del brazo superior en q2 = 0
-L3 = 0.1010             # codo -> muñeca
-L4 = 0.1190             # muñeca -> TCP (frame gripper_bar del modelo)
+D1 = 0.080 + 0.047      # mesa -> plato giratorio + plato -> eje del hombro
+L2 = 0.105              # hombro -> codo
+BETA = math.pi / 2      # ángulo del brazo superior sobre la horizontal en q2 = 0 (recto)
+L3 = 0.104              # codo -> muñeca
+L4 = 0.115              # muñeca -> TCP
 
 
 @dataclass
@@ -55,7 +53,7 @@ def dh_table(q: Sequence[float], robot: Robot = Robot()) -> List[Tuple[float, fl
     return [
         (q1, robot.d1, 0.0, -math.pi / 2),
         (q2 - robot.beta, 0.0, robot.l2, 0.0),
-        (q3 + robot.beta, 0.0, robot.l3, 0.0),
+        (q3, 0.0, robot.l3, 0.0),
         (q4, 0.0, robot.tool, 0.0),
     ]
 
@@ -114,10 +112,11 @@ def fk(q: Sequence[float], robot: Robot = Robot(),
 def fk_position(q: Sequence[float], robot: Robot = Robot()) -> np.ndarray:
     """Posición del TCP con la forma cerrada (más rápida, misma respuesta)."""
     q1, q2, q3, q4 = q[:4]
-    r = (robot.l2 * math.cos(robot.beta - q2) + robot.l3 * math.cos(q2 + q3)
-         + robot.tool * math.cos(q2 + q3 + q4))
-    z = (robot.d1 + robot.l2 * math.sin(robot.beta - q2) - robot.l3 * math.sin(q2 + q3)
-         - robot.tool * math.sin(q2 + q3 + q4))
+    b = robot.beta
+    r = (robot.l2 * math.cos(b - q2) + robot.l3 * math.cos(b - q2 - q3)
+         + robot.tool * math.cos(b - q2 - q3 - q4))
+    z = (robot.d1 + robot.l2 * math.sin(b - q2) + robot.l3 * math.sin(b - q2 - q3)
+         + robot.tool * math.sin(b - q2 - q3 - q4))
     return np.array([r * math.cos(q1), r * math.sin(q1), z])
 
 
@@ -153,8 +152,8 @@ def _solve_planar(r: float, z: float, phi: float, robot: Robot):
                                               robot.l2 + robot.l3 * math.cos(delta))
         gamma = alpha + delta
         q2 = robot.beta - alpha
-        q3 = -gamma - q2
-        q4 = phi - q2 - q3
+        q3 = robot.beta - gamma - q2
+        q4 = phi + robot.beta - q2 - q3
         # codo arriba si el codo queda a la izquierda del vector hombro -> muñeca
         ex, ez = robot.l2 * math.cos(alpha), robot.l2 * math.sin(alpha)
         cross = u * ez - v * ex
