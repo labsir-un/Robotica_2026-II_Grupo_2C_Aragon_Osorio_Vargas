@@ -50,8 +50,7 @@ Este repositorio contiene la solución del Laboratorio 5: control articular, cal
 11. [Datos, resultados y gráficas](#11-datos-resultados-y-gráficas)
 12. [Plano de planta](#12-plano-de-planta)
 13. [Videos](#13-videos)
-14. [Lista de entregables](#14-lista-de-entregables)
-15. [Conclusiones](#15-conclusiones)
+14. [Conclusiones](#14-conclusiones)
 
 ---
 
@@ -59,15 +58,15 @@ Este repositorio contiene la solución del Laboratorio 5: control articular, cal
 
 La guía pide que las actividades se implementen **con código propio a partir de los paquetes de los repositorios base**. Por eso la solución se divide en dos capas:
 
-- **Capa del curso (sin modificar).** Los paquetes `pincher_control` y `pincher_description` del repositorio [Robotica_2026-II_PhantomX_Pincher_X100_ROS2_Lyrical](https://github.com/labsir-un/Robotica_2026-II_PhantomX_Pincher_X100_ROS2_Lyrical). El nodo `pincher_controller` habla con los servomotores DYNAMIXEL mediante DynamixelSDK. Recibe objetivos articulares en radianes por `/pincher/command` (`sensor_msgs/JointState`) y publica la posición leída de los motores en `/joint_states`. `robot_state_publisher` convierte esos estados en TF, y RViz los dibuja.
-- **Capa propia: el paquete `lab5_pincher`.** Es un cliente de ese controlador. Nunca escribe registros de los motores: solo publica comandos y lee estados. Esto permite probar cada actividad primero en RViz (`use_hardware:=false`) y luego en el robot real (`use_hardware:=true`) con el mismo código.
+- **Capa del curso.** Los paquetes `pincher_control` y `pincher_description` del repositorio [Robotica_2026-II_PhantomX_Pincher_X100_ROS2_Lyrical](https://github.com/labsir-un/Robotica_2026-II_PhantomX_Pincher_X100_ROS2_Lyrical). El nodo `pincher_controller` habla con los servomotores DYNAMIXEL mediante DynamixelSDK. Recibe objetivos articulares en radianes por `/pincher/command` (`sensor_msgs/JointState`) y publica la posición leída de los motores en `/joint_states`. Para la visualización se usa el modelo `phantomx_pincher_description` del repositorio KIT (Actividad 1).
+- **Capa propia: el paquete `lab5_pincher`.** Es un cliente de ese controlador. Nunca escribe registros de los motores: solo publica comandos y lee estados.
 
 Principios de diseño:
 
 - **Un solo punto de contacto con ROS.** La clase `PincherIO` (`robot_io.py`) concentra la publicación de comandos, la lectura de estados, los límites seguros, la corrección de cero y el control de saltos. Las actividades no publican directamente, así que ninguna puede saltarse las reglas de seguridad.
 - **Matemática separada de ROS.** La cinemática (`kinematics.py`), las trayectorias (`trajectories.py`), la planeación del trazado (`trazado.py`) y la validación de la coreografía (`coreografia.py`) son Python puro con NumPy. Se pueden probar sin robot y sin ROS.
 - **Configuración fuera del código.** Los límites, la calibración, las poses enseñadas y la coreografía viven en archivos YAML de la carpeta de datos (`~/lab5_datos`). Los programas de las actividades 5, 6 y 13 escriben en ellos y el resto los lee.
-- **Unidades.** Las actividades trabajan en **grados**, como la guía. La conversión a radianes ocurre solo en `PincherIO.send()`. Los signos son los del modelo URDF del curso, es decir, los mismos que muestra RViz.
+- **Unidades.** Las actividades trabajan en **grados**, como la guía. La conversión a radianes ocurre solo en `PincherIO.send()`. Los signos son los mismos que muestra RViz.
 
 ## 2. Arquitectura
 
@@ -99,7 +98,7 @@ flowchart LR
 | Interfaz | Tipo | Uso |
 |---|---|---|
 | `/pincher/command` | `sensor_msgs/JointState` | Posición objetivo por nombre de articulación (`waist`, `shoulder`, `elbow`, `wrist`, `gripper`), en radianes |
-| `/joint_states` | `sensor_msgs/JointState` | Posición medida (o simulada) que se usa para registrar el error |
+| `/joint_states` | `sensor_msgs/JointState` | Posición medida que se usa para registrar el error |
 | `/tf` | TF2 | Pose del frame `gripper_bar` para comparar la cinemática directa con RViz |
 | `/lab5/trazo` | `visualization_msgs/Marker` | Línea del trazado virtual en RViz (Actividad 14) |
 | `/pincher/software_stop` | `std_srvs/Trigger` | Parada de software del controlador del curso |
@@ -143,7 +142,7 @@ La sección 4 de la guía fija cinco condiciones. Cada una se cumple en el códi
 | Respetar los límites articulares | `PincherIO.send()` lanza `LimitError` ante cualquier valor fuera de `limites.yaml`, y `run()` revisa la trayectoria completa **antes** de mover. |
 | Movimientos amplios con trayectorias interpoladas | `send()` rechaza saltos mayores a `salto_maximo_deg` (8° por defecto) entre dos comandos seguidos. La única forma de hacer un movimiento grande es `move_to()`, que interpola con un polinomio quíntico. |
 | No sujetar el robot mientras está energizado | Ningún programa desactiva el torque para mover el brazo con la mano. La enseñanza de poses (Actividad 13) se hace con comandos. |
-| Verificar cada movimiento antes del robot real | Todo se corre primero con `use_hardware:=false` y RViz. El trazado (`--solo-plan`) y la coreografía (`--prueba`) tienen un modo que valida y grafica sin mover. |
+| Verificar cada movimiento antes del robot real | El trazado (`--solo-plan`) y la coreografía (`--prueba`) tienen un modo que valida y grafica sin mover. |
 
 ## 5. Diagrama de flujo de las acciones del robot
 
@@ -528,14 +527,7 @@ Orden recomendado: la Actividad 6 va justo después de la 4, porque todas las de
     └── actNN_AAAAMMDD_HHMMSS/   # CSV, PNG y tabla.md de cada corrida
 ```
 
-Gráficas que se incluyen en la entrega, todas generadas por los programas:
-
-- **Calibración:** `act05_*/calibracion.png`
-- **Interpolación:** `act09_*/comparacion_metodos.png` y `*_medido.png`
-- **Trayectoria senoidal:** `act10_*/A*_f*.png`
-- **Comparación simultáneo/secuencial:** `act08_*/tcp_comparacion.png`
-
-_(Insertar aquí las imágenes y las tablas `tabla.md` de las corridas en el robot real.)_
+Las gráficas y los datos de las corridas en el robot real que se usaron en este informe están en `evidencias/actNN/`.
 
 ## 12. Plano de planta
 
@@ -547,7 +539,7 @@ Vista superior en el frame de la base ($x_0$ hacia adelante, $y_0$ a la izquierd
 
 Todos los videos empiezan con la introducción oficial del laboratorio LabSIR.
 
-Los videos están en YouTube; aquí solo van los enlaces. Para cada uno, reemplaza `ID` por el identificador del video (lo que va después de `youtu.be/`): la miniatura enlaza al video.
+Los videos están en YouTube; cada miniatura enlaza al video.
 
 | Actividad | Video |
 |---|---|
@@ -558,20 +550,7 @@ Los videos están en YouTube; aquí solo van los enlaces. Para cada uno, reempla
 | 14. Trazado de la figura | [![Act. 14](https://img.youtube.com/vi/ID/0.jpg)](https://youtu.be/ID) |
 | 15. Coreografía completa | [![Act. 15](https://img.youtube.com/vi/ID/0.jpg)](https://youtu.be/ID) |
 
-## 14. Lista de entregables
-
-- [x] Descripción de la solución planteada (secciones 1 a 4)
-- [x] Diagrama de flujo de las acciones del robot (sección 5)
-- [x] Código fuente (`src/lab5_pincher`)
-- [x] Plano de planta (sección 12)
-- [x] Desarrollo de la cinemática directa e inversa (secciones 7 y 8)
-- [x] Gráficas de calibración, interpolación y trayectoria senoidal con el robot real (Actividades 5, 9 y 10)
-- [ ] Video de movimientos, enseñanza y trazado (sección 13)
-- [ ] Video completo de la coreografía (sección 13)
-- [x] Conclusiones (sección 15)
-- [x] Sin carpetas `build`, `install` ni `log` (`.gitignore`)
-
-## 15. Conclusiones
+## 14. Conclusiones
 
 - Se identificaron los cinco motores (IDs 1 a 5) y su articulación, y se comprobó que cada uno se mueve en ambos sentidos desde la referencia.
 - Se determinaron experimentalmente los límites físicos de cada articulación, y desde entonces todos los programas rechazan comandos fuera de ellos.
