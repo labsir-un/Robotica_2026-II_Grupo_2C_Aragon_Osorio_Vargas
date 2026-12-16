@@ -1,8 +1,35 @@
-# Laboratorio No. 05 — Phantom X Pincher X100 con ROS 2 Lyrical Luth y RViz
+<div align="center">
 
-Robótica 2026-II · Universidad Nacional de Colombia
+<picture>
+    <source srcset="https://imgur.com/5bYAzsb.png" media="(prefers-color-scheme: dark)">
+    <source srcset="https://imgur.com/Os03JoE.png" media="(prefers-color-scheme: light)">
+    <img src="https://imgur.com/Os03JoE.png" alt="Escudo UNAL" width="300px">
+</picture>
 
-**Integrantes:** _(nombre 1)_ · _(nombre 2)_
+<h3>Curso de Robótica 2026-II · Grupo 2C</h3>
+
+<h1>Laboratorio No. 05<br>Robótica de Desarrollo — Phantom X Pincher X100 con ROS 2 Lyrical Luth</h1>
+
+<h3>Calibración, límites, trayectorias, cinemática directa e inversa, enseñanza de poses, trazado y coreografía en el robot real</h3>
+
+<h4>Jesús Aragón · Felipe Osorio · Jhon Vargas</h4>
+
+<p>
+  <img alt="Ubuntu 26.04 LTS" src="https://img.shields.io/badge/Ubuntu-26.04%20LTS-E95420?logo=ubuntu&logoColor=white">
+  <img alt="ROS 2 Lyrical" src="https://img.shields.io/badge/ROS%202-Lyrical%20Luth-22314E?logo=ros&logoColor=white">
+  <img alt="Python" src="https://img.shields.io/badge/Python-rclpy-3776AB?logo=python&logoColor=white">
+  <img alt="DYNAMIXEL" src="https://img.shields.io/badge/DYNAMIXEL-AX--12A-0A6EBD">
+</p>
+
+</div>
+
+---
+
+**Integrantes del equipo:**
+
+- Jesús Manuel Aragón Buitrago
+- Andrés Felipe Osorio Ortiz
+- Jhon Yunior Vargas Basurco
 
 Este repositorio contiene la solución del Laboratorio 5: control articular, calibración, límites seguros, movimientos simultáneos, secuenciales e interpolados, cinemática directa e inversa, enseñanza y repetición de poses, trazado de figuras y la coreografía final del Phantom X Pincher X100. Todo está desarrollado en **ROS 2 Lyrical Luth** sobre **Ubuntu 26.04 LTS** con **Python 3**, como exige la guía. No se usa ROS Humble.
 
@@ -24,7 +51,7 @@ Este repositorio contiene la solución del Laboratorio 5: control articular, cal
 12. [Plano de planta](#12-plano-de-planta)
 13. [Videos](#13-videos)
 14. [Lista de entregables](#14-lista-de-entregables)
-15. [Conclusiones individuales](#15-conclusiones-individuales)
+15. [Conclusiones](#15-conclusiones)
 
 ---
 
@@ -627,5 +654,14 @@ Los videos están en YouTube; aquí solo van los enlaces. Para cada uno, reempla
 - [x] Gráficas de calibración, interpolación y trayectoria senoidal con el robot real (Actividades 5, 9 y 10)
 - [ ] Video de movimientos, enseñanza y trazado (sección 13)
 - [ ] Video completo de la coreografía (sección 13)
-- [ ] Conclusiones individuales (sección 15)
+- [x] Conclusiones (sección 15)
 - [x] Sin carpetas `build`, `install` ni `log` (`.gitignore`)
+
+## 15. Conclusiones
+
+- Se identificaron los cinco motores (IDs 1 a 5) y su articulación, y se comprobó que cada uno se mueve en ambos sentidos desde la referencia.
+- Se determinaron experimentalmente los límites físicos de cada articulación, y desde entonces todos los programas rechazan comandos fuera de ellos.
+- Se estableció la comunicación entre ROS 2 y los servos DYNAMIXEL, y se logró que RViz mostrara el robot en la misma posición que el robot real, una vez que se cambió el modelo del curso por el del KIT.
+- Se logró el seguimiento de trayectorias articulares y cartesianas. La interpolación quíntica fue la más suave (jerk RMS planeado de 8 °/s³, contra 23 de la cúbica y 872 de la lineal), porque lleva la velocidad y la aceleración a cero en los extremos.
+- El sistema resultó sensible a los movimientos bruscos o rápidos: el cable entre la base y el hombro se desconectaba con los giros rápidos de la base, y había que reconectarlo y repetir la prueba. Con movimientos más lentos se completaron todas las actividades.
+- ROS 2 permitió conectar y controlar el robot de forma relativamente sencilla: el controlador, la visualización y cada actividad corren como nodos independientes que se comunican por tópicos.
