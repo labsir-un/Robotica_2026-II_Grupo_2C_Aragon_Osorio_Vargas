@@ -49,7 +49,7 @@ Este repositorio contiene la solución del Laboratorio 5: control articular, cal
 10. [Instalación, compilación y ejecución](#10-instalación-compilación-y-ejecución)
 11. [Datos, resultados y gráficas](#11-datos-resultados-y-gráficas)
 12. [Plano de planta](#12-plano-de-planta)
-13. [Videos](#13-videos)
+13. [Video](#13-video)
 14. [Conclusiones](#14-conclusiones)
 
 ---
@@ -535,20 +535,16 @@ Las gráficas y los datos de las corridas en el robot real que se usaron en este
 
 Vista superior en el frame de la base ($x_0$ hacia adelante, $y_0$ a la izquierda; origen en el eje de la base). Las huellas de la placa del KIT, las cuatro canecas, la zona de recolección, la bomba y las manijas salen del URDF `phantomx_pincher.urdf`. El círculo azul es el alcance máximo con el brazo horizontal ($L_2+L_3+L_4 = 324$ mm, medidas reales). La zona roja es la que la base no alcanza por su límite seguro de ±145° (Actividad 6). El cuadrado verde es la zona de trazado de la Actividad 14 (60 × 60 mm centrado en $x = 180$ mm, a 150 mm sobre la mesa). Se regenera con `python3 evidencias/plano/plano_planta.py`.
 
-## 13. Videos
+## 13. Video
 
-Todos los videos empiezan con la introducción oficial del laboratorio LabSIR.
+Un solo video, que empieza con la introducción oficial del laboratorio LabSIR y muestra, en orden:
 
-Los videos están en YouTube; cada miniatura enlaza al video.
-
-| Actividad | Video |
-|---|---|
-| 4. Movimiento individual | [![Act. 4](https://img.youtube.com/vi/ID/0.jpg)](https://youtu.be/ID) |
-| 7. Movimiento simultáneo | [![Act. 7](https://img.youtube.com/vi/ID/0.jpg)](https://youtu.be/ID) |
-| 8. Movimiento secuencial | [![Act. 8](https://img.youtube.com/vi/ID/0.jpg)](https://youtu.be/ID) |
-| 13. Enseñanza y repetición de poses | [![Act. 13](https://img.youtube.com/vi/ID/0.jpg)](https://youtu.be/ID) |
-| 14. Trazado de la figura | [![Act. 14](https://img.youtube.com/vi/ID/0.jpg)](https://youtu.be/ID) |
-| 15. Coreografía completa | [![Act. 15](https://img.youtube.com/vi/ID/0.jpg)](https://youtu.be/ID) |
+1. Movimiento individual de cada articulación (Actividad 4).
+2. Movimiento simultáneo (Actividad 7).
+3. Movimiento secuencial (Actividad 8).
+4. Enseñanza y repetición de poses (Actividad 13).
+5. Trazado del cuadrado en RViz (Actividad 14).
+6. Coreografía completa con "Pedro" (Actividad 15).
 
 ## 14. Conclusiones
 
