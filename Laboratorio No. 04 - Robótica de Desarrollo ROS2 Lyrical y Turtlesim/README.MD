@@ -293,3 +293,17 @@ Representa gráficamente la arquitectura completa: los nodos como elipses y los 
 
 ### Sistema líder-seguidor (`turtle1` y `turtle2`)
 ![Sistema líder-seguidor](./evidencias/lider_seguidor.png)
+
+---
+
+## 10. Video de respaldo
+
+<div align="center">
+
+[![Control de tortugas con ROS 2 Lyrical | Turtlesim](https://i.ytimg.com/vi/4rXLI_9ybDQ/hqdefault.jpg)](https://youtu.be/4rXLI_9ybDQ)
+
+**[Control de tortugas con ROS 2 Lyrical | Turtlesim](https://youtu.be/4rXLI_9ybDQ)**
+
+*Copia del video de la práctica, por si el enlace principal no está disponible*
+
+</div>
