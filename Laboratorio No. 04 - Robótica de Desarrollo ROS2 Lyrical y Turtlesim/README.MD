@@ -24,6 +24,20 @@
 
 ---
 
+## Video de la práctica
+
+<div align="center">
+
+[![Laboratorio 04 — ROS 2 Lyrical y Turtlesim](https://i.ytimg.com/vi/1358gZKJF4o/hqdefault.jpg)](https://youtu.be/1358gZKJF4o)
+
+**[Laboratorio 04 — ROS 2 Lyrical y Turtlesim](https://youtu.be/1358gZKJF4o)**
+
+*Control por teclado, figuras, letras y sistema líder-seguidor en turtlesim*
+
+</div>
+
+---
+
 ## Contenido
 
 | Carpeta | Contenido |
@@ -86,11 +100,30 @@ Todas las acciones se ejecutan de forma no bloqueante usando una cola de pasos (
 
 ## 4. Dibujo de letras personalizadas
 
-Se implementaron los métodos auxiliares `avanzar(dist)` y `girar(grados)` que convierten distancias y ángulos en ticks de `0.05 s` dentro de `self.pasos`. Con ellos se construyeron las secuencias para las teclas:
+Se implementaron los métodos auxiliares `avanzar(dist)` y `girar(grados)` que convierten distancias y ángulos en ticks de `0.05 s` dentro de `self.pasos`. Con ellos se construyeron las secuencias para las iniciales de los integrantes (Jesús Aragón, Felipe Osorio y Jhon Vargas). La `A` de Aragón no se incluye porque esa tecla está reservada para el modo automático.
 
-- **`M`:** `dibujar_M()`
-- **`F`:** `dibujar_F()`
-- **`C`:** `dibujar_C()`
+- **`J`:** `dibujar_J()` (Jesús y Jhon)
+- **`F`:** `dibujar_F()` (Felipe)
+- **`O`:** `dibujar_O()` (Osorio)
+- **`V`:** `dibujar_V()` (Vargas)
+
+### Tiempo y número de ticks
+
+Cada paso de `self.pasos` es `[vx, vy, wz, ticks]`. En cada tick del timer (`Δt = 0.05 s`) se publica esa velocidad en `/turtle1/cmd_vel` y se descuenta un tick; al llegar a cero se pasa al siguiente paso. Como `distancia = velocidad × tiempo`:
+
+- **`avanzar(dist)`:** con `v = 1.0`, `ticks = dist / (v · Δt)`. Por ejemplo, `avanzar(2.0)` son 40 ticks (2 s).
+- **`girar(grados)`:** usa siempre 20 ticks (1 s) y despeja la velocidad angular: `w = rad(grados) / (Δt · 20)`. Por ejemplo, `girar(90)` gira a `π/2 rad/s` durante 1 s.
+
+### Trazos de cada letra
+
+Cada letra es una secuencia de `girar` y `avanzar`:
+
+| Letra | Secuencia |
+|---|---|
+| `J` | trazo corto 0.5 hacia arriba y de regreso → base 0.8 → sube 2.0 → barra superior (0.5 a la izquierda y 1.0 a la derecha) |
+| `F` | sube 2.0 → brazo superior 1.2 → regresa 1.2 → baja 1.0 → brazo del medio 0.9 |
+| `O` | rectángulo de 1.2 × 2.0 (avanza y gira 90° cuatro veces) |
+| `V` | diagonal 2.13 a 70° → regresa al vértice → segunda diagonal 2.13 a 110° (giro −140°) |
 
 ---
 
@@ -102,6 +135,8 @@ El nodo `follow_turtle` implementa el seguimiento de `turtle2` hacia `turtle1`:
 2. Se suscribe a `/turtle1/pose` y `/turtle2/pose` (`turtlesim_msgs/msg/Pose`).
 3. En un timer de `0.05 s`, calcula la distancia euclidiana `dist = hypot(dx, dy)` y el error angular relativo normalizado entre `atan2(dy, dx)` y `pose2.theta`.
 4. Si `dist > 0.5`, publica en `/turtle2/cmd_vel` una velocidad lineal proporcional (`min(1.5 * dist, 2.0)`) y angular proporcional (`4.0 * err_ang`) para aproximarse progresivamente sin colisionar.
+
+En resumen: `turtle2` gira hacia donde está `turtle1` y avanza más rápido mientras más lejos esté; al quedar a 0.5 unidades se detiene.
 
 ---
 
@@ -131,7 +166,7 @@ flowchart TD
     B --> C{"¿Hay tecla en stdin?"}
     C -- "Flechas" --> D["Desactivar auto y publicar Twist manual"]
     C -- "S / T" --> E["Encolar pasos de Cuadrado o Triángulo"]
-    C -- "M / F / C" --> F["Encolar pasos de letra personalizada"]
+    C -- "J / F / O / V" --> F["Encolar pasos de letra personalizada"]
     C -- "R / P" --> G["Llamar servicio /reset o /turtle1/set_pen"]
     C -- "A" --> H["Alternar modo_auto"]
     C -- "Q" --> I["detener(): limpiar pasos y Twist = 0"]
@@ -253,7 +288,7 @@ Representa gráficamente la arquitectura completa: los nodos como elipses y los 
 ### Dibujo de figuras geométricas (`S` y `T`)
 ![Figuras geométricas](./evidencias/figuras.png)
 
-### Dibujo de letras personalizadas (`M`, `F`, `C`)
+### Dibujo de letras personalizadas (`J`, `F`, `O`, `V`)
 ![Letras personalizadas](./evidencias/letras.png)
 
 ### Sistema líder-seguidor (`turtle1` y `turtle2`)
