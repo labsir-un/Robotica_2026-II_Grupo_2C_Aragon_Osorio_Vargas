@@ -25,6 +25,20 @@
 
 ---
 
+## Video de la práctica
+
+<div align="center">
+
+[![Laboratorio 05 — Phantom X Pincher X100 con ROS 2 Lyrical](https://i.ytimg.com/vi/yYSUaLHuJhE/hqdefault.jpg)](https://youtu.be/yYSUaLHuJhE)
+
+**[Laboratorio 05 — Phantom X Pincher X100 con ROS 2 Lyrical](https://youtu.be/yYSUaLHuJhE)**
+
+*Actividades en el robot real, visualización en RViz y coreografía final*
+
+</div>
+
+---
+
 **Integrantes del equipo:**
 
 - Jesús Manuel Aragón Buitrago
