@@ -1,0 +1,15 @@
+{
+  "virtual": {
+    "controlador": "CAIN_Virtual",
+    "namespace": 3,
+    "modulo": "Module1"
+  },
+  "fisico": {
+    "controlador": "IRC5_CAIN_EJEMPLO",
+    "ip_controlador": "",
+    "system_name": "IRC5_CAIN",
+    "namespace": 3,
+    "modulo": "Module1"
+  },
+  "estabilizacion_s": 1.0
+}
