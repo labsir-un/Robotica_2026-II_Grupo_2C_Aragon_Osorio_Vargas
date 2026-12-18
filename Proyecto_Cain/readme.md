@@ -4,6 +4,8 @@
 
 Integrantes: **Cristian Agualimpia · Manuel Aragón · Felipe Osorio · Jhon Vargas**
 
+Video para labSIR: https://youtu.be/mTnue4hFMg4
+
 CAIN es la primera estación de una línea de cuatro estaciones que clasifica y ensambla accesorios de PVC de 1/2 pulgada. Una cámara observa la zona de recogida. Un modelo YOLO de segmentación reconoce cada pieza (tee, unión o acople, y codo) y una búsqueda geométrica encuentra un tramo donde caben los dos dedos de la pinza. Después, una homografía convierte ese punto de píxeles a milímetros sobre el plano de trabajo del robot. Una interfaz de escritorio en Python (HMI) envía la orden por OPC UA al controlador IRC5, a través del ABB IoT Gateway. El programa RAPID recoge la pieza con una pinza neumática y la deja en el compartimento de su clase.
 
 | Foto de la cámara | Detección con YOLO | Propuestas de agarre |
